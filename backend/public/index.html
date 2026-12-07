@@ -76,7 +76,7 @@
     }
     .brand-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 
-    .links { display: flex; gap: 4px; }
+    .links { display: flex; gap: 4px; margin-left: auto; }
     .links a {
       height: 32px;
       display: inline-flex;
@@ -91,9 +91,33 @@
     .links a:hover { background: var(--raised); color: var(--text); }
     .links a[aria-current="page"] { background: var(--raised); color: var(--text); }
 
+    /* ── Guild crest ── */
+    .crest {
+      padding: 56px 0 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .crest img {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      display: block;
+      margin-bottom: 20px;
+    }
+    .crest h1 {
+      font-size: 48px;
+      line-height: 1.04;
+      letter-spacing: 0.04em;
+    }
+    .crest-sub { margin-top: 8px; font-size: 15px; color: var(--text2); }
+    .crest-meta { margin-top: 12px; }
+
     /* ── Page head ── */
     .page-head {
-      padding-top: 48px;
+      padding-top: 40px;
       padding-bottom: 24px;
       display: flex;
       align-items: flex-end;
@@ -102,9 +126,9 @@
       flex-wrap: wrap;
     }
     .eyebrow { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-    h1 {
+    h1, h2 {
       font-family: var(--display);
-      font-size: 36px;
+      font-size: 32px;
       line-height: 1.15;
       font-weight: 500;
       letter-spacing: 0.01em;
@@ -257,6 +281,9 @@
       .wrap { padding: 0 16px; }
       .brand-meta { display: none; }
       .links a { padding: 0 8px; }
+      .crest { padding: 40px 0 32px; }
+      .crest img { width: 88px; height: 88px; }
+      .crest h1 { font-size: 36px; }
       .page-head { padding-top: 32px; }
       h1 { font-size: 28px; }
       .bar { display: none; }
@@ -456,11 +483,7 @@
         <>
           <header className="topbar">
             <div className="wrap">
-              <a href="/" className="brand">
-                <img src="/logo.png" alt="" />
-                <span className="brand-name">Clarity</span>
-                <span className="brand-meta">Black Desert · EU</span>
-              </a>
+              <span className="brand-meta">Black Desert · EU</span>
               <nav className="links" aria-label="Pages">
                 <a href="/" aria-current="page">Guild</a>
                 <a href="/world">vs World</a>
@@ -470,14 +493,20 @@
           </header>
 
           <div className="wrap">
+            <section className="crest">
+              <img src="/logo.png" alt="Clarity guild logo" />
+              <h1>Clarity</h1>
+              <div className="crest-sub">Guild leaderboard</div>
+              {lastUpdate && <div className="meta crest-meta">updated <b>{fmtDate(lastUpdate)}</b></div>}
+            </section>
+
             <div className="page-head">
               <div>
-                <div className="eyebrow">Guild leaderboard</div>
-                <h1>{info?.label}</h1>
+                <div className="eyebrow">Ranking</div>
+                <h2>{info?.label}</h2>
               </div>
               <div className="meta">
                 {count != null && <><b>{count}</b> members</>}
-                {lastUpdate && <> · updated <b>{fmtDate(lastUpdate)}</b></>}
               </div>
             </div>
 
