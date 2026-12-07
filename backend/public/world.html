@@ -4,409 +4,222 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clarity vs World</title>
+  <!-- Redesign pass with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0, https://github.com/heydamir/unslop -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:        #0a0806;
-      --bg2:       #120f08;
-      --bg3:       #181208;
-      --border:    #3d2e10;
-      --gold:      #e8c060;
-      --gold2:     #f0d485;
-      --gold-dim:  #7a5a18;
-      --text:      #f0e8cc;
-      --text-dim:  #8a7850;
-      --green:     #d4a020;
-      --red:       #e06040;
-      --glow:      rgba(232,192,96,0.15);
-      --clarity:   rgba(179,136,255,0.08);
-      --clarity-border: rgba(179,136,255,0.35);
+      --bg:        #0e0e12;
+      --surface:   #141419;
+      --raised:    #1c1c23;
+      --hairline:  rgba(236, 235, 242, 0.08);
+      --hairline2: rgba(236, 235, 242, 0.14);
+      --text:      #ecebf2;
+      --text2:     #a3a1b0;
+      --muted:     #807d8e;
+
+      --accent:    #a78bfa;   /* guild violet = Clarity */
+      --accent-bg: rgba(167, 139, 250, 0.07);
+      --pos:       #4cc38a;
+      --neg:       #e5484d;
+      --warn:      #e0a84a;
+
+      --gold:   #d9b45a;
+      --silver: #b9bcc4;
+      --bronze: #c08457;
+
+      --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+      --display: 'Cinzel', Georgia, serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    html, body { height: 100%; }
-
+    html, body { min-height: 100%; }
     body {
-      font-family: 'Rajdhani', sans-serif;
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 20px;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
+    a { color: inherit; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(180,120,20,0.10) 0%, transparent 70%),
-        radial-gradient(ellipse 60% 30% at 80% 100%, rgba(200,150,30,0.06) 0%, transparent 60%);
-      pointer-events: none;
-      z-index: 0;
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+    /* ── Top bar ── */
+    .topbar { border-bottom: 1px solid var(--hairline); }
+    .topbar .wrap { height: 56px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand img { width: 28px; height: 28px; border-radius: 50%; display: block; }
+    .brand-name { font-family: var(--display); font-size: 17px; font-weight: 500; letter-spacing: 0.04em; }
+    .brand-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .links { display: flex; gap: 4px; }
+    .links a {
+      height: 32px; display: inline-flex; align-items: center; padding: 0 12px;
+      border-radius: 8px; font-size: 13px; color: var(--text2); text-decoration: none;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
     }
+    .links a:hover { background: var(--raised); color: var(--text); }
+    .links a[aria-current="page"] { background: var(--raised); color: var(--text); }
 
-    #root { position: relative; z-index: 1; }
-
-    /* ── Header ── */
-    .header {
-      text-align: center;
-      padding: 40px 24px 28px;
-      position: relative;
+    /* ── Page head ── */
+    .page-head {
+      padding-top: 48px; padding-bottom: 24px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
     }
-
-    .header::after {
-      content: '';
-      display: block;
-      width: 200px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      margin: 20px auto 0;
+    .eyebrow { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    h1 { font-family: var(--display); font-size: 36px; line-height: 1.15; font-weight: 500; letter-spacing: 0.01em; }
+    .meta {
+      font-family: var(--mono); font-size: 12px; line-height: 16px; color: var(--muted);
+      font-variant-numeric: tabular-nums; padding-bottom: 6px;
     }
+    .meta b { color: var(--text2); font-weight: 400; }
 
-    .back-btn {
-      position: absolute;
-      top: 24px;
-      left: 24px;
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      cursor: pointer;
-      text-decoration: none;
-      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-      transition: all 0.2s;
+    /* ── Pickers ── */
+    .picker { display: grid; gap: 16px; padding-bottom: 32px; }
+    .picker > div { min-width: 0; }
+    .group-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip {
+      height: 32px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--hairline); background: transparent; color: var(--text2);
+      font-size: 13px; cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
     }
-    .back-btn:hover { color: var(--gold); border-color: var(--gold-dim); }
-
-    .header-eyebrow {
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      color: var(--gold-dim);
-      margin-bottom: 10px;
+    .chip.code { font-family: var(--mono); font-size: 12px; }
+    .chip:hover { background: var(--surface); color: var(--text); }
+    .chip:active { transform: scale(0.97); }
+    .chip.active {
+      background: var(--raised); border-color: var(--hairline2); color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -2px 0 var(--accent);
     }
-
-    .header-title {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(28px, 5vw, 52px);
-      font-weight: 900;
-      color: var(--gold);
-      letter-spacing: 6px;
-      line-height: 1;
-    }
-
-    .header-sub {
-      font-size: 13px;
-      color: var(--text-dim);
-      letter-spacing: 2px;
-      margin-top: 8px;
-    }
-
-    .header-stats {
-      font-size: 11px;
-      color: var(--text-dim);
-      margin-top: 6px;
-      letter-spacing: 1px;
-    }
-
-    /* ── Nav ── */
-    .nav-wrapper {
-      padding: 0 24px 20px;
-      max-width: 1300px;
-      margin: 0 auto;
-    }
-
-    .nav-section-label {
-      font-size: 10px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 8px;
-      margin-top: 18px;
-    }
-
-    .nav-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .nav-btn {
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      color: var(--text-dim);
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      padding: 8px 16px;
-      cursor: pointer;
-      transition: all 0.2s;
-      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-    }
-
-    .nav-btn:hover { border-color: var(--gold-dim); color: var(--gold2); }
-    .nav-btn.active { background: rgba(232,192,96,0.1); border-color: var(--gold); color: var(--gold); }
-
-    /* ── Content ── */
-    .content {
-      max-width: 1300px;
-      margin: 0 auto;
-      padding: 0 24px 48px;
-    }
-
-    .skill-header {
-      display: flex;
-      align-items: baseline;
-      gap: 16px;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .skill-title {
-      font-family: 'Cinzel', serif;
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--gold2);
-      letter-spacing: 3px;
-    }
-
-    .skill-count { font-size: 12px; color: var(--text-dim); letter-spacing: 2px; }
 
     /* ── Table ── */
-    .table-wrapper {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      background: var(--bg2);
-      position: relative;
+    .board {
+      border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface);
+      overflow: hidden; animation: rise 400ms var(--ease) both;
     }
-
-    .table-wrapper::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th {
+      height: 40px; padding: 0 20px; font-size: 12px; font-weight: 400; color: var(--muted);
+      text-align: left; white-space: nowrap; border-bottom: 1px solid var(--hairline);
     }
-
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-
-    thead th {
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      padding: 13px 16px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-      background: var(--bg3);
+    th.num { text-align: right; }
+    th button {
+      display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px; margin-right: -8px;
+      border: 0; border-radius: 6px; background: none; color: inherit; font-size: 12px; cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
     }
-    thead th.num { text-align: right; }
+    th button:hover { background: var(--raised); color: var(--text2); }
+    th button[aria-pressed="true"] { color: var(--text); }
+    th button svg { opacity: 0; transition: opacity 150ms var(--ease); }
+    th button[aria-pressed="true"] svg { opacity: 1; }
 
-    tbody tr {
-      border-bottom: 1px solid rgba(61,46,16,0.5);
-      transition: background 0.15s;
-      animation: fadeIn 0.3s ease both;
-    }
-    tbody tr:hover { background: rgba(232,192,96,0.03); }
-    tbody tr:last-child { border-bottom: none; }
+    td { height: 48px; padding: 0 20px; white-space: nowrap; border-bottom: 1px solid var(--hairline); }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr { transition: background-color 120ms var(--ease); }
+    tbody tr:hover { background: rgba(236, 235, 242, 0.025); }
 
-    /* Clarity-Mitglieder hervorheben */
-    tbody tr.is-clarity { background: var(--clarity); }
-    tbody tr.is-clarity:hover { background: rgba(179,136,255,0.12); }
+    /* Clarity members stand out — the one place the violet lives */
+    tbody tr.is-clarity { background: var(--accent-bg); }
+    tbody tr.is-clarity:hover { background: rgba(167, 139, 250, 0.11); }
+    tbody tr.is-clarity td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+    .tag { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--accent); }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    .c-rank { width: 64px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+    .rank { display: inline-flex; align-items: center; gap: 8px; }
+    .medal { width: 8px; height: 8px; border-radius: 50%; }
+    .medal.m1 { background: var(--gold); }
+    .medal.m2 { background: var(--silver); }
+    .medal.m3 { background: var(--bronze); }
+    .top .c-rank { color: var(--text2); }
 
-    td { padding: 12px 16px; vertical-align: middle; white-space: nowrap; }
+    .c-region { width: 72px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .c-name { font-size: 15px; font-weight: 500; }
 
-    .td-rank { width: 56px; font-family: 'Cinzel', serif; font-size: 13px; color: var(--text-dim); }
-    .rank-1 { color: #ffd700; }
-    .rank-2 { color: #c0c0c0; }
-    .rank-3 { color: #cd7f32; }
-    .rank-medal { display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; font-size: 12px; }
-    .rank-1 .rank-medal { background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.3); }
-    .rank-2 .rank-medal { background: rgba(192,192,192,0.1); border: 1px solid rgba(192,192,192,0.2); }
-    .rank-3 .rank-medal { background: rgba(205,127,50,0.12); border: 1px solid rgba(205,127,50,0.25); }
+    .c-value { width: 32%; }
+    .value { display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+    .bar { flex: 1; max-width: 200px; height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 2px; background: rgba(236, 235, 242, 0.28); }
+    .is-clarity .bar i { background: var(--accent); }
+    .figure { min-width: 104px; text-align: right; font-family: var(--mono); font-size: 14px; }
+    .figure .tier { color: var(--muted); margin-right: 6px; }
 
-    .td-region { width: 50px; font-size: 18px; text-align: center; }
+    .c-gain { width: 120px; text-align: right; font-family: var(--mono); font-size: 13px; }
+    .gain-pos { color: var(--pos); }
+    .gain-neg { color: var(--neg); }
+    .gain-zero, .gain-null { color: var(--muted); }
 
-    .td-name { font-size: 15px; font-weight: 500; color: var(--text); letter-spacing: 0.5px; }
-
-    .clarity-badge {
-      display: inline-block;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      background: rgba(179,136,255,0.15);
-      color: #b388ff;
-      border: 1px solid var(--clarity-border);
-      border-radius: 3px;
-      padding: 1px 5px;
-      margin-left: 7px;
-      vertical-align: middle;
-    }
-
-    .td-value { text-align: right; font-size: 15px; font-weight: 600; color: var(--gold2); font-family: 'Cinzel', serif; letter-spacing: 1px; }
-
-    .td-gain { text-align: right; font-size: 13px; font-weight: 500; min-width: 90px; }
-
-    .gain-pos  { color: var(--green); font-size: 15px; font-weight: 700; }
-    .gain-neg  { color: var(--red);   font-size: 15px; font-weight: 700; }
-    .gain-zero { color: var(--text-dim); }
-    .gain-null { color: var(--text-dim); font-size: 11px; letter-spacing: 1px; }
-
-    /* ── Add Player ── */
-    .add-section {
-      margin-top: 32px;
+    /* ── Add player ── */
+    .add {
+      margin: 24px 0 64px;
       padding: 24px;
-      border: 1px solid var(--border);
-      background: var(--bg2);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+      gap: 24px 48px;
     }
-
-    .add-title {
-      font-family: 'Cinzel', serif;
-      font-size: 14px;
-      color: var(--gold-dim);
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      margin-bottom: 16px;
+    .add h2 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+    .add .hint { font-size: 13px; line-height: 20px; color: var(--text2); max-width: 44ch; }
+    .form { display: flex; gap: 8px; flex-wrap: wrap; align-self: start; }
+    .input, .select {
+      height: 36px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--hairline2); background: var(--raised); color: var(--text);
+      font-size: 14px; outline: none;
+      transition: border-color 150ms var(--ease);
     }
-
-    .add-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
+    .input { flex: 1; min-width: 180px; }
+    .input::placeholder { color: var(--muted); }
+    .input:focus, .select:focus { border-color: var(--accent); }
+    .select { font-family: var(--mono); font-size: 13px; cursor: pointer; }
+    .btn {
+      height: 36px; padding: 0 16px; border-radius: 8px; border: 0;
+      background: var(--text); color: var(--bg); font-size: 14px; font-weight: 500; cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: background-color 150ms var(--ease), opacity 150ms var(--ease), transform 120ms var(--ease);
     }
+    .btn:hover { background: #ffffff; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+    .message { flex-basis: 100%; font-size: 13px; line-height: 20px; color: var(--text2); }
+    .message.ok  { color: var(--pos); }
+    .message.err { color: var(--neg); }
+    .message.info { color: var(--text2); }
 
-    .add-input {
-      flex: 1;
-      min-width: 200px;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 14px;
-      padding: 9px 14px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .add-input:focus { border-color: var(--gold-dim); }
-    .add-input::placeholder { color: var(--text-dim); }
-
-    .add-select {
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 14px;
-      padding: 9px 14px;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .add-btn {
-      background: rgba(232,192,96,0.1);
-      border: 1px solid var(--gold-dim);
-      color: var(--gold);
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      padding: 9px 20px;
-      cursor: pointer;
-      transition: all 0.2s;
-      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
-    }
-    .add-btn:hover { background: rgba(232,192,96,0.18); }
-    .add-btn:disabled { opacity: 0.4; cursor: default; }
-
-    .add-results { margin-top: 14px; }
-
-    .search-result {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      background: var(--bg3);
-      margin-top: 6px;
-    }
-
-    .search-result-name { flex: 1; font-size: 14px; font-weight: 500; color: var(--text); }
-    .search-result-region { font-size: 12px; color: var(--text-dim); }
-
-    .add-result-btn {
-      background: none;
-      border: 1px solid var(--gold-dim);
-      color: var(--gold-dim);
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      padding: 4px 12px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .add-result-btn:hover { border-color: var(--gold); color: var(--gold); }
-    .add-result-btn:disabled { opacity: 0.4; cursor: default; }
-
-    .add-hint {
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--text-dim);
-      letter-spacing: 0.5px;
-      line-height: 1.6;
-    }
-
-    .add-message {
-      margin-top: 10px;
-      font-size: 13px;
-      letter-spacing: 1px;
-      color: var(--text-dim);
-    }
-    .add-message.ok   { color: var(--green); }
-    .add-message.err  { color: var(--red); }
-    .add-message.warn { color: var(--gold); }
-    .add-message.info { color: var(--text-dim); }
-
-    /* ── State ── */
-    .state-center { text-align: center; padding: 80px 24px; color: var(--text-dim); }
+    /* ── States ── */
+    .state { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 96px 24px; color: var(--muted); font-size: 13px; }
     .spinner {
-      width: 32px; height: 32px;
-      border: 2px solid var(--border);
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 16px;
+      width: 16px; height: 16px; border: 1.5px solid var(--hairline2); border-top-color: var(--text2);
+      border-radius: 50%; animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .state-label { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; }
 
-    @media (max-width: 600px) {
-      .header { padding: 48px 16px 24px; }
-      .back-btn { top: 12px; left: 12px; }
-      .nav-wrapper, .content { padding-left: 16px; padding-right: 16px; }
-      td, thead th { padding: 9px 10px; }
+    @media (prefers-reduced-motion: reduce) { .board { animation: none; } }
+
+    @media (max-width: 720px) {
+      .wrap { padding: 0 16px; }
+      .brand-meta { display: none; }
+      .links a { padding: 0 8px; }
+      .page-head { padding-top: 32px; }
+      h1 { font-size: 28px; }
+      .bar { display: none; }
+      th, td { padding: 0 12px; }
+      .c-rank { width: 48px; }
+      .c-region { width: 48px; }
+      .c-gain { width: auto; }
+      .figure { min-width: 0; }
+      .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+      .chip { flex-shrink: 0; }
+      .add { grid-template-columns: 1fr; padding: 20px; }
     }
   </style>
 </head>
@@ -418,49 +231,72 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
 
   <script type="text/babel">
-    const { useState, useEffect, useCallback } = React;
+    const { useState, useEffect } = React;
 
     const REGIONS = ['all','EU','NA','SA','KR','JP','RU','TR','TW','ASIA'];
 
     const SKILLS = [
-      { key: 'life_fame',           label: 'Life Fame',           icon: '✦', group: 'overview' },
-      { key: 'contribution_points', label: 'Contribution Points', icon: '🔷', group: 'overview' },
-      { key: 'energy',              label: 'Energy',              icon: '⚡', group: 'overview' },
-      { key: 'cooking',     label: 'Cooking',     icon: '🍳', group: 'lifeskill' },
-      { key: 'alchemy',     label: 'Alchemy',     icon: '⚗️', group: 'lifeskill' },
-      { key: 'processing',  label: 'Processing',  icon: '⚙️', group: 'lifeskill' },
-      { key: 'gathering',   label: 'Gathering',   icon: '🌿', group: 'lifeskill' },
-      { key: 'fishing',     label: 'Fishing',     icon: '🎣', group: 'lifeskill' },
-      { key: 'hunting',     label: 'Hunting',     icon: '🏹', group: 'lifeskill' },
-      { key: 'training',    label: 'Training',    icon: '🐎', group: 'lifeskill' },
-      { key: 'trading',     label: 'Trading',     icon: '💰', group: 'lifeskill' },
-      { key: 'farming',     label: 'Farming',     icon: '🌾', group: 'lifeskill' },
-      { key: 'sailing',     label: 'Sailing',     icon: '⛵', group: 'lifeskill' },
-      { key: 'barter',      label: 'Barter',      icon: '🔄', group: 'lifeskill' },
+      { key: 'life_fame',           label: 'Life Fame',           group: 'overview' },
+      { key: 'contribution_points', label: 'Contribution Points', group: 'overview' },
+      { key: 'energy',              label: 'Energy',              group: 'overview' },
+      { key: 'cooking',     label: 'Cooking',     group: 'lifeskill' },
+      { key: 'alchemy',     label: 'Alchemy',     group: 'lifeskill' },
+      { key: 'processing',  label: 'Processing',  group: 'lifeskill' },
+      { key: 'gathering',   label: 'Gathering',   group: 'lifeskill' },
+      { key: 'fishing',     label: 'Fishing',     group: 'lifeskill' },
+      { key: 'hunting',     label: 'Hunting',     group: 'lifeskill' },
+      { key: 'training',    label: 'Training',    group: 'lifeskill' },
+      { key: 'trading',     label: 'Trading',     group: 'lifeskill' },
+      { key: 'farming',     label: 'Farming',     group: 'lifeskill' },
+      { key: 'sailing',     label: 'Sailing',     group: 'lifeskill' },
+      { key: 'barter',      label: 'Barter',      group: 'lifeskill' },
     ];
 
-    function GainCell({ value }) {
-      if (value === null || value === undefined) return <span className="gain-null">–</span>;
-      if (value === 0)  return <span className="gain-zero">±0</span>;
-      if (value > 0)    return <span className="gain-pos">+{value}</span>;
-      return <span className="gain-neg">{value}</span>;
+    const fmt = n => Number(n).toLocaleString('en-US');
+    function fmtDate(iso) {
+      if (!iso) return null;
+      return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    }
+    const RANK_OFFSETS = { beginner: 0, apprentice: 10, skilled: 20, professional: 30, artisan: 40, master: 50, guru: 80 };
+    function specToNumber(spec) {
+      if (!spec || spec === '–') return 0;
+      const [rank, num] = spec.toLowerCase().split(' ');
+      return (RANK_OFFSETS[rank] ?? 0) + (parseInt(num) || 0);
     }
 
-    function RankCell({ rank }) {
-      const cls   = rank <= 3 ? `rank-${rank}` : '';
-      const label = rank <= 3 ? ['🥇','🥈','🥉'][rank - 1] : rank;
+    function Chevron() {
       return (
-        <td className={`td-rank ${cls}`}>
-          <span className="rank-medal">{label}</span>
-        </td>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
       );
     }
 
-    function SortIcon({ active }) {
-      return <span style={{ marginLeft: 4, opacity: active ? 1 : 0.3, fontSize: 10 }}>▼</span>;
+    function GainCell({ value }) {
+      if (value === null || value === undefined) return <span className="gain-null">–</span>;
+      if (value === 0) return <span className="gain-zero">0</span>;
+      if (value > 0)   return <span className="gain-pos">+{fmt(value)}</span>;
+      return <span className="gain-neg">−{fmt(Math.abs(value))}</span>;
     }
 
-    function GlobalLeaderboard({ skill, region }) {
+    function Figure({ display, numeric }) {
+      if (numeric) return <span className="figure">{fmt(display)}</span>;
+      const parts = String(display).split(' ');
+      if (parts.length < 2) return <span className="figure">{display}</span>;
+      return <span className="figure"><span className="tier">{parts[0]}</span>{parts[1]}</span>;
+    }
+
+    function SortHeader({ id, sortBy, setSortBy, children }) {
+      return (
+        <th className="num" aria-sort={sortBy === id ? 'descending' : 'none'}>
+          <button type="button" aria-pressed={sortBy === id} onClick={() => setSortBy(id)}>
+            {children}<Chevron />
+          </button>
+        </th>
+      );
+    }
+
+    function GlobalLeaderboard({ skill, region, onCount }) {
       const [data, setData]       = useState(null);
       const [loading, setLoading] = useState(true);
       const [sortBy, setSortBy]   = useState('value');
@@ -471,73 +307,68 @@
         setSortBy('value');
         fetch(`/api/global/leaderboard/${skill}?region=${region}`)
           .then(r => r.json())
-          .then(d => { setData(d); setLoading(false); })
+          .then(d => { setData(d); setLoading(false); onCount(d.length); })
           .catch(() => setLoading(false));
       }, [skill, region]);
 
-      const info = SKILLS.find(s => s.key === skill);
+      const isNumeric = ['life_fame', 'contribution_points', 'energy'].includes(skill);
+      const valueOf = row => isNumeric ? Number(row.display) || 0 : specToNumber(row.display);
 
-      const sorted = data ? [...data].sort((a, b) => {
+      if (loading) return <div className="board"><div className="state"><span className="spinner" />Loading</div></div>;
+      if (!data || data.length === 0) return (
+        <div className="board"><div className="state">No data yet. The pool is empty or a scrape is still running</div></div>
+      );
+
+      const max = Math.max(...data.map(valueOf), 1);
+      const sorted = [...data].sort((a, b) => {
         if (sortBy === '7d')    return (b.gain_7d ?? -Infinity) - (a.gain_7d ?? -Infinity);
         if (sortBy === 'month') return (b.gain_month ?? -Infinity) - (a.gain_month ?? -Infinity);
         return a.rank - b.rank;
-      }).map((row, i) => ({ ...row, displayRank: i + 1 })) : [];
-
-      if (loading) return (
-        <div className="state-center">
-          <div className="spinner" />
-          <div className="state-label">Loading</div>
-        </div>
-      );
-
-      if (!data || data.length === 0) return (
-        <div className="state-center">
-          <div className="state-label">No data yet — pool empty or scrape still running</div>
-        </div>
-      );
+      }).map((row, i) => ({ ...row, displayRank: i + 1 }));
 
       return (
-        <>
-          <div className="skill-header">
-            <span className="skill-title">{info?.icon} {info?.label}</span>
-            <span className="skill-count">{data.length} players in pool</span>
-          </div>
-          <div className="table-wrapper">
+        <div className="board">
+          <div className="scroll">
             <table>
               <thead>
                 <tr>
-                  <th style={{width:56}}>#</th>
-                  <th style={{width:50}}>Region</th>
+                  <th className="c-rank">#</th>
+                  <th className="c-region">Region</th>
                   <th>Name</th>
-                  <th className="num" style={{cursor:'pointer',userSelect:'none'}} onClick={() => setSortBy('value')}>
-                    Level <SortIcon active={sortBy==='value'} />
-                  </th>
-                  <th className="num" style={{cursor:'pointer',userSelect:'none'}} onClick={() => setSortBy('7d')}>
-                    +7 Days <SortIcon active={sortBy==='7d'} />
-                  </th>
-                  <th className="num" style={{cursor:'pointer',userSelect:'none'}} onClick={() => setSortBy('month')}>
-                    This Month <SortIcon active={sortBy==='month'} />
-                  </th>
+                  <SortHeader id="value" sortBy={sortBy} setSortBy={setSortBy}>{skill === 'life_fame' ? 'Life Fame' : isNumeric ? 'Points' : 'Level'}</SortHeader>
+                  <SortHeader id="7d" sortBy={sortBy} setSortBy={setSortBy}>Last 7 days</SortHeader>
+                  <SortHeader id="month" sortBy={sortBy} setSortBy={setSortBy}>This month</SortHeader>
                 </tr>
               </thead>
               <tbody>
-                {sorted.map((row, i) => (
-                  <tr key={row.name} className={row.is_clarity ? 'is-clarity' : ''} style={{animationDelay:`${i*15}ms`}}>
-                    <RankCell rank={row.displayRank} />
-                    <td className="td-region" title={row.region}>{row.region_emoji}</td>
-                    <td className="td-name">
-                      {row.name}
-                      {row.is_clarity && <span className="clarity-badge">CLARITY</span>}
-                    </td>
-                    <td className="td-value">{row.display}</td>
-                    <td className="td-gain"><GainCell value={row.gain_7d} /></td>
-                    <td className="td-gain"><GainCell value={row.gain_month} /></td>
-                  </tr>
-                ))}
+                {sorted.map(row => {
+                  const r = row.displayRank;
+                  const cls = [r <= 3 ? 'top' : '', row.is_clarity ? 'is-clarity' : ''].join(' ');
+                  return (
+                    <tr key={`${row.name}-${row.region}`} className={cls}>
+                      <td className="c-rank">
+                        <span className="rank">{r <= 3 && <span className={`medal m${r}`} aria-hidden="true" />}{r}</span>
+                      </td>
+                      <td className="c-region">{row.region}</td>
+                      <td className="c-name">
+                        {row.name}
+                        {row.is_clarity && <span className="tag">Clarity</span>}
+                      </td>
+                      <td className="c-value">
+                        <div className="value">
+                          <span className="bar" aria-hidden="true"><i style={{ width: `${(valueOf(row) / max) * 100}%` }} /></span>
+                          <Figure display={row.display} numeric={isNumeric} />
+                        </div>
+                      </td>
+                      <td className="c-gain"><GainCell value={row.gain_7d} /></td>
+                      <td className="c-gain"><GainCell value={row.gain_month} /></td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        </>
+        </div>
       );
     }
 
@@ -547,7 +378,8 @@
       const [loading, setLoading] = useState(false);
       const [message, setMessage] = useState(null);
 
-      async function handleAdd() {
+      async function handleAdd(e) {
+        e && e.preventDefault();
         if (!name.trim()) return;
         setLoading(true);
         setMessage(null);
@@ -559,47 +391,65 @@
           });
           const data = await res.json();
           if (data.added) {
-            setMessage({ type: 'ok', text: `✓ ${name.trim()} (${region}) added to queue — data will appear after the next scrape (3 AM UTC). Note: private or non-existent profiles will show no data.` });
+            setMessage({ type: 'ok', text: `${name.trim()} (${region}) is queued. Data appears after the next scrape at 03:00 UTC. Private or unknown profiles stay empty.` });
             setName('');
           } else if (data.status === 'has_data') {
-            setMessage({ type: 'info', text: `${name.trim()} (${region}) is already in the leaderboard.` });
+            setMessage({ type: 'info', text: `${name.trim()} (${region}) is already on the leaderboard.` });
           } else {
-            setMessage({ type: 'info', text: `${name.trim()} (${region}) is already queued — data will appear after the next scrape.` });
+            setMessage({ type: 'info', text: `${name.trim()} (${region}) is already queued. Data appears after the next scrape.` });
           }
         } catch (e) {
-          setMessage({ type: 'err', text: 'Error adding player.' });
+          setMessage({ type: 'err', text: 'Could not add the player. Try again.' });
         }
         setLoading(false);
       }
 
       return (
-        <div className="add-section">
-          <div className="add-title">Add Player to Pool</div>
-          <div className="add-row">
+        <section className="add" aria-labelledby="add-title">
+          <div>
+            <h2 id="add-title">Add a player to the pool</h2>
+            <p className="hint">
+              Use the exact family name and pick the region. Data appears after the next daily scrape at 03:00 UTC.
+              KR, JP, TW, ASIA and TR players are tracked automatically.
+            </p>
+          </div>
+          <form className="form" onSubmit={handleAdd}>
             <input
-              className="add-input"
-              placeholder="Family name..."
+              className="input"
+              placeholder="Family name"
+              aria-label="Family name"
               value={name}
               onChange={e => { setName(e.target.value); setMessage(null); }}
-              onKeyDown={e => e.key === 'Enter' && handleAdd()}
             />
-            <select className="add-select" value={region} onChange={e => setRegion(e.target.value)}>
-              {['EU','NA','SA','KR','JP','RU','TR','TW','ASIA'].map(r => (
-                <option key={r} value={r}>{r}</option>
-              ))}
+            <select className="select" aria-label="Region" value={region} onChange={e => setRegion(e.target.value)}>
+              {['EU','NA','SA','KR','JP','RU','TR','TW','ASIA'].map(r => <option key={r} value={r}>{r}</option>)}
             </select>
-            <button className="add-btn" onClick={handleAdd} disabled={loading || !name.trim()}>
-              {loading ? 'Adding...' : 'Add'}
+            <button className="btn" type="submit" disabled={loading || !name.trim()}>
+              {loading ? 'Adding' : 'Add player'}
             </button>
-          </div>
+            {message && <div className={`message ${message.type}`} role="status">{message.text}</div>}
+          </form>
+        </section>
+      );
+    }
 
-          <div className="add-hint">
-            Enter an exact family name and select a region. Data will appear after the next daily scrape (3 AM UTC). KR/JP/TW/ASIA/TR players are tracked automatically.
+    function Chips({ label, items, active, setActive, code }) {
+      return (
+        <div>
+          <div className="group-label">{label}</div>
+          <div className="chips">
+            {items.map(it => (
+              <button
+                key={it.key}
+                type="button"
+                className={`chip ${code ? 'code' : ''} ${active === it.key ? 'active' : ''}`}
+                aria-pressed={active === it.key}
+                onClick={() => setActive(it.key)}
+              >
+                {it.label}
+              </button>
+            ))}
           </div>
-
-          {message && (
-            <div className={`add-message ${message.type}`}>{message.text}</div>
-          )}
         </div>
       );
     }
@@ -608,63 +458,56 @@
       const [skill, setSkill]   = useState('life_fame');
       const [region, setRegion] = useState('all');
       const [stats, setStats]   = useState(null);
+      const [count, setCount]   = useState(null);
 
       useEffect(() => {
         fetch('/api/global/stats').then(r => r.json()).then(setStats).catch(() => {});
       }, []);
 
+      const info = SKILLS.find(s => s.key === skill);
+      const regionItems = REGIONS.map(r => ({ key: r, label: r === 'all' ? 'All' : r }));
+
       return (
         <>
-          <header className="header">
-            <a href="/" className="back-btn">← Guild</a>
-            <div className="header-eyebrow">Black Desert Online · Global</div>
-            <h1 className="header-title">CLARITY VS WORLD</h1>
-            <div className="header-sub">Global Leaderboard</div>
-            {stats && (
-              <div className="header-stats">
-                {stats.total_players} players in pool
-                {stats.latest_date ? ` · As of: ${stats.latest_date}` : ' · No scrape yet'}
-              </div>
-            )}
+          <header className="topbar">
+            <div className="wrap">
+              <a href="/" className="brand">
+                <img src="/logo.png" alt="" />
+                <span className="brand-name">Clarity</span>
+                <span className="brand-meta">Black Desert · Global</span>
+              </a>
+              <nav className="links" aria-label="Pages">
+                <a href="/">Guild</a>
+                <a href="/world" aria-current="page">vs World</a>
+                <a href="/xp">XP ranking</a>
+              </nav>
+            </div>
           </header>
 
-          <nav className="nav-wrapper">
-            <div className="nav-section-label">Region</div>
-            <div className="nav-grid">
-              {REGIONS.map(r => (
-                <button
-                  key={r}
-                  className={`nav-btn ${region === r ? 'active' : ''}`}
-                  onClick={() => setRegion(r)}
-                >
-                  {r === 'all' ? '🌍 All' : r}
-                </button>
-              ))}
+          <div className="wrap">
+            <div className="page-head">
+              <div>
+                <div className="eyebrow">Clarity vs World{region !== 'all' ? ` · ${region}` : ''}</div>
+                <h1>{info?.label}</h1>
+              </div>
+              <div className="meta">
+                {count != null && <><b>{count}</b> shown</>}
+                {stats && <> · <b>{fmt(stats.total_players)}</b> in pool</>}
+                {stats && (stats.latest_date ? <> · as of <b>{fmtDate(stats.latest_date)}</b></> : <> · no scrape yet</>)}
+              </div>
             </div>
 
-            <div className="nav-section-label">Overview</div>
-            <div className="nav-grid">
-              {SKILLS.filter(s => s.group === 'overview').map(s => (
-                <button key={s.key} className={`nav-btn ${skill === s.key ? 'active' : ''}`} onClick={() => setSkill(s.key)}>
-                  {s.icon} {s.label}
-                </button>
-              ))}
-            </div>
+            <nav className="picker" aria-label="Filters">
+              <Chips label="Region" items={regionItems} active={region} setActive={setRegion} code />
+              <Chips label="Overview" items={SKILLS.filter(s => s.group === 'overview')} active={skill} setActive={setSkill} />
+              <Chips label="Lifeskills" items={SKILLS.filter(s => s.group === 'lifeskill')} active={skill} setActive={setSkill} />
+            </nav>
 
-            <div className="nav-section-label">Lifeskills</div>
-            <div className="nav-grid">
-              {SKILLS.filter(s => s.group === 'lifeskill').map(s => (
-                <button key={s.key} className={`nav-btn ${skill === s.key ? 'active' : ''}`} onClick={() => setSkill(s.key)}>
-                  {s.icon} {s.label}
-                </button>
-              ))}
-            </div>
-          </nav>
-
-          <main className="content">
-            <GlobalLeaderboard key={`${skill}-${region}`} skill={skill} region={region} />
-            <AddPlayer />
-          </main>
+            <main>
+              <GlobalLeaderboard key={`${skill}-${region}`} skill={skill} region={region} onCount={setCount} />
+              <AddPlayer />
+            </main>
+          </div>
         </>
       );
     }
