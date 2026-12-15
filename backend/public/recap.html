@@ -174,7 +174,65 @@
   .row .nm { font-family: 'Cinzel', serif; font-weight: 700; font-size: 38px; }
   .row .vv { font-size: 38px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
+
+  /* race: bars start at zero and overtake each other */
+  .kr.racer { opacity: 0; transition: transform .45s var(--ease), opacity .5s var(--ease) .3s; }
+  .on .kr.racer { opacity: 1; }
+  .kr.racer .grow { transition: none; }
+  .kr.racer .xv { color: var(--text); } .kr.racer .rk { color: var(--muted); }
+  .kr.racer.lead .xv { color: var(--violet); } .kr.racer.lead .rk { color: var(--gold); }
+  .kr.racer.lead .grow { background: linear-gradient(90deg, #7c5cf0, var(--violet)); box-shadow: 0 0 40px rgba(167,139,250,.25); }
+
+  /* reveal: places 5 to 2 first, then the winner */
+  .reveal .kr.winner { margin: 0 -18px; padding: 8px 18px; border-radius: 14px; }
+  .reveal .kr.winner.a { transform: scale(1.1); }
+  .reveal.on .kr.winner.a { transform: none; }
+  .reveal.on .kr.winner { animation: crown 1.8s var(--ease) 2.5s both; }
+  .reveal .kr.winner .nm { color: var(--gold); }
+  @keyframes crown { 0% { background: rgba(217,180,90,0); box-shadow: 0 0 0 rgba(217,180,90,0); }
+    25% { background: rgba(217,180,90,.24); box-shadow: 0 0 90px rgba(217,180,90,.4); }
+    100% { background: rgba(217,180,90,.07); box-shadow: 0 0 0 rgba(217,180,90,0); } }
+
+  /* world ladder */
+  .ladder { gap: 6px !important; }
+  .lr { display: grid; grid-template-columns: 36px 1fr 60px 90px; gap: 16px; align-items: center; height: 47px; padding: 0 18px;
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px; font-size: 22px; }
+  .lr .rk { font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--muted); }
+  .lr .nm { font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 12px; }
+  .lr .rg { font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: var(--muted); }
+  .lr .fm { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lr .tag { font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--violet);
+    border: 1px solid rgba(167,139,250,.5); border-radius: 999px; padding: 1px 8px; opacity: 0; }
+  .on .lr.cl { animation: lightup .9s var(--ease) 2.2s both; }
+  .on .lr.cl .tag { animation: fadein .6s var(--ease) 2.5s both; }
+  @keyframes lightup { to { background: rgba(167,139,250,.16); border-color: rgba(167,139,250,.45); box-shadow: inset 4px 0 0 var(--violet); } }
+  @keyframes fadein { to { opacity: 1; } }
+  .world .lede { font-size: 28px; margin-top: 8px; } .world .note { margin-top: 28px; line-height: 1.5; }
+
+  /* credits */
+  .outro .logo { width: 96px !important; height: 96px !important; margin-bottom: 20px; }
+  .outro h2 { font-size: 64px !important; }
+  .credits { width: 1200px; height: 430px; margin-top: 24px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
+  .roll { transform: translateY(430px); }
+  .on .roll { animation: roll 46s linear 1.4s infinite both; }
+  @keyframes roll { from { transform: translateY(430px); } to { transform: translateY(-100%); } }
+  .roll .ch { font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--violet); margin: 0 0 28px; }
+  .roll .names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; font-family: 'Cinzel', serif; font-size: 30px; }
+  .roll .end { font-size: 28px; color: var(--soft); margin: 72px 0 40px; }
+  .outro .note { margin-top: 20px !important; }
+
+  /* cinematic transitions: zoom-through and iris */
+  .slide.zoom { transform: scale(.5); filter: blur(14px); }
+  .slide.zoom.on { transform: none; filter: none; transition: opacity .7s var(--ease) .25s, transform 1.2s var(--ease) .25s, filter 1s var(--ease) .25s, visibility 0s; }
+  .slide.flyout:not(.on) { transform: scale(2.4); filter: blur(16px); transition: opacity .7s var(--ease), transform 1.1s var(--ease), filter .8s var(--ease), visibility 0s 1.1s; }
+  .slide.iris { transform: none; opacity: 1; clip-path: circle(0% at 50% 50%); transition: clip-path .5s var(--ease), visibility 0s .5s; }
+  .slide.iris.on { clip-path: circle(125% at 50% 50%); transition: clip-path 1.2s var(--ease), visibility 0s; }
+
   @media (prefers-reduced-motion: reduce) {
+    .on .roll { animation: none; transform: none; } .credits { overflow: auto; }
+    .slide.zoom, .slide.iris, .slide.flyout:not(.on) { transform: none; filter: none; clip-path: none; }
+    .on .lr.cl, .on .lr.cl .tag, .reveal.on .kr.winner { animation-duration: .01s; animation-delay: 0s; }
     .slide, .a, .step, .grow, .glow, .progress { transition: none !important; }
     .cover .logo { animation: none; }
   }
@@ -202,13 +260,15 @@
 
 <script>
 const TOP5 = {"gathering":[{"n":"Quanzhii","from":"Guru 47","to":"Guru 61","xp":62508173400,"lv":14},{"n":"Moudada","from":"Guru 60","to":"Guru 63","xp":29902377300,"lv":3},{"n":"SpaceAnimal","from":"Guru 51","to":"Guru 56","xp":18933612500,"lv":5},{"n":"Mub","from":"Guru 41","to":"Guru 52","xp":18775759800,"lv":11},{"n":"Otelox","from":"Guru 44","to":"Guru 50","xp":10336078100,"lv":6}],"fishing":[{"n":"Paghur","from":"Guru 49","to":"Guru 51","xp":4873748000,"lv":2},{"n":"Moudada","from":"Guru 45","to":"Guru 47","xp":2807082500,"lv":2},{"n":"Aldgate","from":"Guru 38","to":"Guru 42","xp":2488722500,"lv":4},{"n":"Rejoiners","from":"Guru 38","to":"Guru 42","xp":2488722500,"lv":4},{"n":"Hatemost","from":"Guru 25","to":"Guru 36","xp":2015839600,"lv":11}],"hunting":[{"n":"Fritze","from":"Guru 63","to":"Guru 70","xp":131767847200,"lv":7},{"n":"SpaceCobra","from":"Guru 58","to":"Guru 62","xp":33335962900,"lv":4},{"n":"Quanzhii","from":"Guru 66","to":"Guru 67","xp":18273300300,"lv":1},{"n":"MRCHOPORDER","from":"Guru 45","to":"Guru 52","xp":14601500100,"lv":7},{"n":"Biblioyama","from":"Guru 52","to":"Guru 55","xp":11248074200,"lv":3}],"cooking":[{"n":"Fritze","from":"Guru 79","to":"Guru 83","xp":434070544500,"lv":4},{"n":"Quanzhii","from":"Guru 80","to":"Guru 82","xp":215424355600,"lv":2},{"n":"SpaceAnimal","from":"Guru 68","to":"Guru 72","xp":113161172200,"lv":4},{"n":"Biblioyama","from":"Guru 74","to":"Guru 76","xp":103472309200,"lv":2},{"n":"SpaceCobra","from":"Guru 62","to":"Guru 68","xp":93275537300,"lv":6}],"alchemy":[{"n":"Quanzhii","from":"Guru 60","to":"Guru 63","xp":29902377300,"lv":3},{"n":"Serendia","from":"Guru 61","to":"Guru 63","xp":21125372600,"lv":2},{"n":"SpaceAnimal","from":"Guru 56","to":"Guru 59","xp":18339687900,"lv":3},{"n":"Mub","from":"Guru 52","to":"Guru 56","xp":16011880700,"lv":4},{"n":"SpaceCobra","from":"Guru 52","to":"Guru 56","xp":16011880700,"lv":4}],"processing":[{"n":"ThePiterroles","from":"Guru 61","to":"Guru 70","xp":152893219800,"lv":9},{"n":"Quanzhii","from":"Guru 62","to":"Guru 70","xp":142975204500,"lv":8},{"n":"Moudada","from":"Guru 56","to":"Guru 66","xp":99155376400,"lv":10},{"n":"Kawai_Boys","from":"Guru 61","to":"Guru 66","xp":64271423000,"lv":5},{"n":"WhiteEaglePact","from":"Guru 61","to":"Guru 65","xp":48100360800,"lv":4}],"training":[{"n":"Quanzhii","from":"Guru 24","to":"Guru 38","xp":3759521600,"lv":14},{"n":"Hesj","from":"Guru 13","to":"Guru 36","xp":3509244300,"lv":23},{"n":"Biblioyama","from":"Guru 11","to":"Guru 35","xp":3204915800,"lv":24},{"n":"Moudada","from":"Guru 34","to":"Guru 40","xp":3044888200,"lv":6},{"n":"Otelox","from":"Guru 2","to":"Guru 33","xp":2942299200,"lv":31}],"farming":[{"n":"Bubblepuff","from":"Guru 45","to":"Guru 52","xp":14601500100,"lv":7},{"n":"Quanzhii","from":"Guru 41","to":"Guru 48","xp":8955373300,"lv":7},{"n":"Moudada","from":"Guru 51","to":"Guru 53","xp":6223288700,"lv":2},{"n":"Eldorado","from":"Guru 44","to":"Guru 48","xp":6023026800,"lv":4},{"n":"Gaxo","from":"Guru 21","to":"Guru 37","xp":3486108800,"lv":16}],"sailing":[{"n":"Bubblepuff","from":"Guru 17","to":"Guru 27","xp":877745200,"lv":10},{"n":"Schrott","from":"Artisan 4","to":"Guru 1","xp":726258900,"lv":37},{"n":"Berenjenators","from":"Master 6","to":"Guru 1","xp":650622500,"lv":25},{"n":"Otelox","from":"Master 16","to":"Guru 1","xp":474856000,"lv":15},{"n":"Cervesarius","from":"Master 8","to":"Master 25","xp":402524300,"lv":17}],"barter":[{"n":"Bubblepuff","from":"Guru 75","to":"Guru 83","xp":1111694900,"lv":8},{"n":"Gaxo","from":"Guru 14","to":"Guru 74","xp":704068634,"lv":60},{"n":"SayOley","from":"Guru 73","to":"Guru 79","xp":567983500,"lv":6},{"n":"Hesj","from":"Guru 77","to":"Guru 81","xp":539645500,"lv":4},{"n":"Moudada","from":"Guru 79","to":"Guru 82","xp":484062300,"lv":3}],"trading":[{"n":"Schlitzohr","from":"Master 19","to":"Guru 1","xp":null,"lv":12},{"n":"Slubby","from":"Master 19","to":"Guru 1","xp":null,"lv":12},{"n":"Roksu","from":"Master 20","to":"Guru 1","xp":null,"lv":11},{"n":"XKeluX","from":"Master 19","to":"Master 28","xp":null,"lv":9},{"n":"Artur_HO","from":"Master 17","to":"Master 24","xp":null,"lv":7}]};
+const MEMBERS = ["Abbehh", "Abysus", "Aldgate", "Anpex", "Apfeltastisch", "Artur_HO", "Aryn", "Atare", "BeastMode", "BeeMiner", "Belthar", "Berenjenators", "Biblioyama", "BikaReformed", "BlackDiamondCat", "Bubblepuff", "Cervesarius", "Chiefs", "Disco", "DMUK", "Eldorado", "Fasii", "FeIurian", "Flcknbrgr", "Flebyburd", "Fritze", "Gaxo", "GeoVai", "Gonyor", "Gottesgott", "Hatemost", "Hesj", "Inanyx", "IntingSmurf", "IustinWtF", "Jimjames", "Kawai_Boys", "Kazzazel", "LANDMVRKS", "Lechki", "Len", "LobSideX", "Lyuev", "LyxSlash", "MajesticShadow", "Maliony", "Mondlichtritus", "Moudada", "MRCHOPORDER", "Mub", "Mydio", "Nnjami", "NoBedtimeGang", "NoiseFlow", "NotClara", "NotWarflash", "Nudez", "Otelox", "Paghur", "Permafrost", "PesteNera", "Petefails", "Pinehelm", "Quanzhii", "Rejoiners", "Rena_Ryugu", "Rizubetto", "Roksu", "Rosenquarz", "Rutto", "Salutx", "SayOley", "Scarif", "Schlitzohr", "Schrott", "Selzius", "Serendia", "Seresta", "Shadownest", "Skooti", "Slaiter", "Slubby", "Smoxxi", "Socka", "SpaceAnimal", "SpaceCobra", "Stonethrower", "Sucrelune", "Syvarriss", "TheHacker", "ThePiterroles", "TriggerxHappy", "TurboTrym", "Vermiculite", "Vokore", "WhiteEaglePact", "XKeluX", "Xyreses", "Yen"];
+const WORLD = [["SuperFreak", "SA", 4390, 0], ["Blackfyres", "EU", 4342, 0], ["るび家", "JP", 4333, 0], ["Moudada", "EU", 4291, 1], ["Fritze", "EU", 4264, 1], ["Esoterics", "EU", 4243, 0], ["Quanzhii", "EU", 4240, 1], ["Yennefer", "NA", 4237, 0], ["Svetica", "EU", 4147, 0], ["Mirkail", "EU", 4147, 0]];
 const fmtN = n => n.toLocaleString('en-US');
 const bn = x => x >= 1e10 ? Math.round(x / 1e9) + ' bn' : (x / 1e9).toFixed(1) + ' bn';
 const A = (i, html, tag = 'div', cls = '') => `<${tag} class="a ${cls}" style="--i:${i}">${html}</${tag}>`;
 const count = (n, opts = {}) => `<span data-count="${n}" data-dec="${opts.dec || 0}" data-pre="${opts.pre || ''}" data-suf="${opts.suf || ''}">${opts.pre || ''}0${opts.suf || ''}</span>`;
 const SKILLS = [
-  ['cooking', 'Cooking', 'Fritze cooked up 434 billion XP'],
-  ['processing', 'Processing', 'ThePiterroles just edges out Quanzhii'],
+  ['cooking', 'Cooking', 'The great cook-off'],
+  ['processing', 'Processing', 'And the processing crown goes to …'],
   ['hunting', 'Hunting', 'Fritze hunted four times the runner-up'],
   ['gathering', 'Gathering', 'Quanzhii gathered 14 Guru levels'],
   ['alchemy', 'Alchemy', 'Quanzhii brewed the most'],
@@ -230,7 +290,7 @@ slides.push({ cls: 'cover center', glow: [0, 0, 1.1], html: `
   ${A(3, '289 days of lifeskill grind, counted by the guild bot', 'p', 'lede')}
   ${A(4, 'Press <span class="kbd">→</span> or swipe to start', 'p', 'go')}` });
 
-slides.push({ glow: [-25, -20, 1], html: `
+slides.push({ cls: 'zoom', tr: 'zoom', glow: [-25, -20, 1], html: `
   ${A(0, 'The year in four numbers', 'p', 'eyebrow')}${A(1, 'What the guild did in 2026', 'h2')}
   <div class="stats">
     ${A(2, `<p class="num">${count(289)}</p><p class="label">days tracked, from 22 February to 14 December</p>`, 'div', 'stat')}
@@ -264,16 +324,22 @@ slides.push({ glow: [-20, 20, 1], html: `
 SKILLS.forEach(([k, name, head], si) => {
   const v = TOP5[k], tr = k === 'trading';
   const top = tr ? v[0].lv : v[0].xp;
+  const mode = k === 'cooking' ? 'race' : k === 'processing' ? 'reveal' : '';
   const rows = v.map((x, i) => {
     const val = tr ? x.lv : x.xp;
-    return A(3 + i, `<p class="rk">${i + 1}</p><p class="nm">${x.n}</p><div><div class="grow${i === 0 ? ' hot' : ''}" data-w="${Math.max(2, Math.round(val / top * 100))}"></div></div>
-      <p class="xv">${tr ? '+' + x.lv + ' lvl' : bn(x.xp)}</p><p class="lv">${x.from} <i>→</i> <b>${x.to}</b></p>`, 'div', 'kr');
+    const w = Math.max(2, Math.round(val / top * 100));
+    const lv = `<p class="lv">${x.from} <i>→</i> <b>${x.to}</b></p>`;
+    if (mode === 'race') return `<div class="kr racer" data-v="${x.xp}"><p class="rk">${i + 1}</p><p class="nm">${x.n}</p><div><div class="grow rg"></div></div><p class="xv">${bn(x.xp)}</p>${lv}</div>`;
+    const step = mode === 'reveal' ? (i === 0 ? 24 : 3 + (4 - i) * 2) : 3 + i;
+    const d = mode === 'reveal' ? ` data-d="${step * 90 + 450}"` : '';
+    return A(step, `<p class="rk">${i + 1}</p><p class="nm">${x.n}</p><div><div class="grow${i === 0 ? ' hot' : ''}" data-w="${w}"${d}></div></div>
+      <p class="xv">${tr ? '+' + x.lv + ' lvl' : bn(x.xp)}</p>${lv}`, 'div', 'kr' + (mode === 'reveal' && i === 0 ? ' winner' : ''));
   }).join('');
-  slides.push({ glow: [si % 2 ? 25 : -25, (si * 7) % 30 - 10, 1.1], html: `
+  slides.push({ cls: mode, glow: [si % 2 ? 25 : -25, (si * 7) % 30 - 10, 1.1], html: `
     ${A(0, 'Top 5 · ' + name, 'p', 'eyebrow')}${A(1, head, 'h2')}
     ${A(2, SKILLS.map(s => `<span class="${s[0] === k ? 'cur' : ''}">${s[1]}</span>`).join(''), 'div', 'skillnav')}
     <div class="kh"><p>Player</p><p>${tr ? 'Levels' : 'XP gained'}</p><p>Level in 2026</p></div>
-    <div class="krows">${rows}</div>
+    <div class="krows${mode === 'race' ? ' race' : ''}">${rows}</div>
     ${tr ? A(9, 'Ranked by levels gained, the XP table has no real values for trading', 'p', 'note') : ''}` });
 });
 
@@ -295,31 +361,32 @@ slides.push({ glow: [25, 20, 1.1], html: `
     .map((r, i) => `<tr class="a${r[3] ? ' hl' : ''}" style="--i:${3 + i}"><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td></tr>`).join('')}</table>
   <div class="fill1"></div>${A(9, 'Cooking took 150 times the XP of barter for a tenth of the levels', 'p', 'note')}` });
 
-slides.push({ cls: 'statement center', confetti: true, glow: [0, 0, 0], html: `
+slides.push({ cls: 'statement center iris', confetti: true, glow: [0, 0, 0], html: `
   ${A(0, 'The all-Guru club', 'p', 'eyebrow')}
   ${A(1, count(9), 'p', 'big')}
   ${A(2, 'members are Guru in every single lifeskill', 'h2')}
   ${A(3, 'At the start of the year there were 4', 'p', 'lede')}` });
 
-slides.push({ glow: [-25, -10, 1.2], html: `
+slides.push({ cls: 'world', glow: [-25, -10, 1.2], html: `
   ${A(0, 'Clarity vs World', 'p', 'eyebrow')}${A(1, 'How we stack up outside the guild', 'h2')}
-  <div class="split"><div class="l">${A(2, `#${count(4)}`, 'p', 'big violet')}${A(3, 'Moudada in Life Fame, out of 509 players in the world pool', 'p', 'lede')}</div>
-  <div class="r">
-    ${A(4, '<p class="v violet">3 of 10</p><p class="k">spots in the world top 10 are Clarity</p>', 'div', 'fact')}
-    ${A(5, '<p class="v">14 of 50</p><p class="k">in the world top 50</p>', 'div', 'fact')}
-    ${A(6, `<p class="v">${count(797)}</p><p class="k">players from 8 regions tracked since 29 June</p>`, 'div', 'fact')}
-  </div></div>` });
+  <div class="split"><div class="l">${A(2, `#${count(4)}`, 'p', 'big violet')}${A(3, 'Moudada in Life Fame, out of 509 players in the world pool', 'p', 'lede')}
+    ${A(16, '3 of the world top 10 and 14 of the top 50 are Clarity<br>797 players from 8 regions tracked since 29 June', 'p', 'note')}</div>
+  <div class="r ladder">${WORLD.map((r, i) => A(4 + (9 - i), `<p class="rk">${i + 1}</p><p class="nm">${r[0]}${r[3] ? '<span class="tag">Clarity</span>' : ''}</p><p class="rg">${r[1]}</p><p class="fm">${fmtN(r[2])}</p>`, 'div', 'lr' + (r[3] ? ' cl' : ''))).join('')}</div></div>` });
 
 slides.push({ glow: [20, 25, 1], html: `
   ${A(0, 'Final standings', 'p', 'eyebrow')}${A(1, 'The Life Fame board on 14 December', 'h2')}
   <div class="board">${[['Moudada', 4294, 'var(--gold)'], ['Fritze', 4264, 'var(--silver)'], ['Quanzhii', 4252, 'var(--bronze)'], ['SpaceCobra', 4117, '#3d3950'], ['Bubblepuff', 4078, '#3d3950']]
     .map((r, i) => A(2 + (4 - i), `<p class="rk">${i + 1}</p><span class="dot" style="background:${r[2]}"></span><p class="nm">${r[0]}</p><p class="vv">${count(r[1])}</p>`, 'div', 'row')).join('')}</div>` });
 
-slides.push({ cls: 'cover center outro', glow: [0, 0, 1.4], html: `
+slides.push({ cls: 'cover center outro zoom', tr: 'zoom', glow: [0, 0, 1.4], html: `
   <img class="logo a" style="--i:0" src="/logo.png" alt="">
   ${A(1, 'See you in 2027', 'h2')}
-  ${A(2, 'Now go touch grass, then come back and level something', 'p', 'lede')}
-  ${A(3, 'Data: daily snapshots on clarity-guild.live, 22 Feb to 14 Dec 2026. Days with a private profile left out', 'p', 'note')}` });
+  <div class="credits a" style="--i:2"><div class="roll">
+    <p class="ch">The guild · 14 December 2026</p>
+    <div class="names">${MEMBERS.map(n => `<span>${n}</span>`).join('')}</div>
+    <p class="end">Now go touch grass, then come back and level something</p>
+  </div></div>
+  ${A(3, 'Data: daily snapshots on clarity-guild.live, 22 Feb to 14 Dec 2026. Days with a private profile left out of the numbers', 'p', 'note')}` });
 
 /* ---------- engine ---------- */
 const canvas = document.getElementById('canvas');
@@ -345,11 +412,38 @@ function runCounts(el) {
   });
 }
 function runBars(el, on) {
-  el.querySelectorAll('.grow').forEach((b, i) => {
-    b.style.transitionDelay = on ? (350 + i * 90) + 'ms' : '0ms';
+  el.querySelectorAll('.grow:not(.rg)').forEach((b, i) => {
+    b.style.transitionDelay = on ? (b.dataset.d ? +b.dataset.d : 350 + i * 90) + 'ms' : '0ms';
     b.style.width = on ? b.dataset.w + '%' : '0';
   });
 }
+let raceId = 0;
+function runRace(el) {
+  const box = el.querySelector('.krows.race'); if (!box) return;
+  const rows = [...box.children], id = ++raceId;
+  const slots = rows.map(r => r.offsetTop), fin = rows.map(r => +r.dataset.v), max = Math.max(...fin);
+  const exps = [2.6, 0.55, 0.8, 1.2, 0.45]; // the winner starts slow and overtakes late
+  const set = vals => {
+    vals.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).forEach(([v, i], pos) => {
+      const r = rows[i];
+      r.style.transform = `translateY(${slots[pos] - slots[i]}px)`;
+      r.classList.toggle('lead', pos === 0 && v > 0);
+      r.querySelector('.rk').textContent = pos + 1;
+      r.querySelector('.grow').style.width = Math.max(.5, v / max * 100) + '%';
+      r.querySelector('.xv').textContent = bn(v);
+    });
+  };
+  if (reduce) return set(fin);
+  set(fin.map(() => 0));
+  const t0 = performance.now() + 900, dur = 4200;
+  (function tick(t) {
+    if (id !== raceId || !el.classList.contains('on')) return;
+    const p = Math.min(1, Math.max(0, (t - t0) / dur));
+    set(fin.map((f, i) => f * Math.pow(p, exps[i])));
+    if (p < 1) requestAnimationFrame(tick);
+  })(performance.now());
+}
+let litT = null;
 function confetti(el) {
   const c = el.querySelector('canvas.confetti'); if (!c || reduce) return;
   const ctx = c.getContext('2d'); c.width = 1600; c.height = 900;
@@ -371,13 +465,16 @@ function go(n, push = true) {
   const back = n < cur;
   els.forEach((el, i) => {
     el.classList.toggle('prev', back ? i > n : i < n);
+    el.classList.toggle('flyout', i === cur && !back && slides[n].tr === 'zoom');
     if (i === cur) { el.classList.remove('on'); runBars(el, false); }
   });
   cur = n;
   const el = els[n];
-  el.classList.add('on'); runBars(el, true); runCounts(el);
-  if (slides[n].confetti) setTimeout(() => confetti(el), 500);
-  document.body.classList.toggle('lit', /statement/.test(slides[n].cls || ''));
+  el.classList.add('on'); runBars(el, true); runCounts(el); runRace(el);
+  if (slides[n].confetti) setTimeout(() => confetti(el), 900);
+  clearTimeout(litT);
+  if (/statement/.test(slides[n].cls || '')) litT = setTimeout(() => document.body.classList.add('lit'), reduce ? 0 : 550);
+  else document.body.classList.remove('lit');
   const g = slides[n].glow;
   document.getElementById('glow').style.transform = `translate(${g[0]}%, ${g[1]}%) scale(${g[2] || 1})`;
   document.getElementById('glow').style.opacity = g[2] ? 1 : 0;
