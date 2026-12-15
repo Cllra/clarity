@@ -296,6 +296,56 @@ module.exports = function createGlobalRouter({ db, BDO_API, ADMIN_TOKEN }) {
     res.json({ resolved: true, merged: false });
   });
 
+  // ── Clarity-Mitglieder aus dem Gilden-Scrape uebernehmen ─────────────────────
+  // Der taegliche Gilden-Scrape liest jedes Mitglied ohnehin. Seine Werte werden
+  // hier in die Weltdaten gespiegelt und der Spieler als heute abgerufen markiert,
+  // damit der Welt-Scrape sein Kontingent fuer alle anderen nutzt. Private Profile
+  // (life_fame 0) werden nicht gespiegelt.
+  router.mirrorGuildSnapshots = function mirrorGuildSnapshots(date, region = 'EU') {
+    const today = new Date().toISOString().split('T')[0];
+    const rows = db.prepare('SELECT * FROM snapshots WHERE date = ? AND life_fame > 0').all(date);
+    const findPlayer = db.prepare(`
+      SELECT profile_target FROM tracked_players
+      WHERE family_name = ? AND region = ? AND profile_target IS NOT NULL AND profile_target NOT LIKE 'ts:%'
+      ORDER BY active DESC LIMIT 1
+    `);
+    const prevSnap = db.prepare(
+      'SELECT * FROM global_snapshots WHERE profile_target = ? AND date < ? ORDER BY date DESC LIMIT 1'
+    );
+    const insert = db.prepare(`
+      INSERT OR REPLACE INTO global_snapshots
+        (date, profile_target, family_name, region, life_fame, contribution_points, energy,
+         ${LIFESKILLS.map(s => `spec_${s}`).join(', ')})
+      VALUES
+        (@date, @profile_target, @family_name, @region, @life_fame, @contribution_points, @energy,
+         ${LIFESKILLS.map(s => `@spec_${s}`).join(', ')})
+    `);
+    const touch = db.prepare(`
+      UPDATE tracked_players
+      SET last_scraped = @today, active = 1, fail_count = 0,
+          last_change  = CASE WHEN @changed = 1 THEN @date ELSE last_change END
+      WHERE profile_target = @profile_target
+    `);
+    let mirrored = 0;
+    db.transaction(() => {
+      for (const r of rows) {
+        const player = findPlayer.get(r.family_name, region);
+        if (!player) continue;
+        const snap = {
+          date, profile_target: player.profile_target, family_name: r.family_name, region,
+          life_fame: r.life_fame, contribution_points: r.contribution_points || 0, energy: r.energy || 0,
+        };
+        for (const s of LIFESKILLS) snap[`spec_${s}`] = r[`spec_${s}`] || '';
+        const changed = snapshotChanged(prevSnap.get(player.profile_target, date), snap);
+        insert.run(snap);
+        touch.run({ today, date, changed: changed ? 1 : 0, profile_target: player.profile_target });
+        mirrored++;
+      }
+    })();
+    console.log(`[${new Date().toISOString()}] global: ${mirrored}/${rows.length} Clarity-Mitglieder aus dem Gilden-Scrape fuer ${date} uebernommen`);
+    return mirrored;
+  };
+
   // ── GET /admin/pending (für Scraper) ─────────────────────────────────────────
   router.get('/admin/pending', (req, res) => {
     const token = req.headers['x-admin-token'];

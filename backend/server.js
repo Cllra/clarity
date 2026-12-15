@@ -396,6 +396,10 @@ app.post('/api/admin/bulk-snapshot', async (req, res) => {
   `);
   db.transaction((rows) => { for (const row of rows) insert.run({ ...row, date }); })(snapshots);
 
+  // Clarity-Mitglieder gleich in die Weltdaten uebernehmen (siehe global.js).
+  try { globalRouter.mirrorGuildSnapshots(date, REGION); }
+  catch (e) { console.error('mirrorGuildSnapshots fehlgeschlagen:', e.message); }
+
   const total = snapshots.length + failed.length;
   console.log(`[${new Date().toISOString()}] bulk-snapshot: ${snapshots.length} Spieler für ${date} gespeichert.`);
 
