@@ -235,7 +235,15 @@ module.exports = function createGlobalRouter({ db, BDO_API, ADMIN_TOKEN }) {
 
     if (profileTarget) {
       const existing = db.prepare('SELECT id FROM tracked_players WHERE profile_target = ?').get(profileTarget);
-      if (existing) return res.json({ added: false, message: 'Bereits im Pool (profileTarget)' });
+      if (existing) {
+        // Name nachtragen, falls der Eintrag bisher nur die Profil-ID kennt (noetig
+        // fuer die Uebernahme aus dem Gilden-Scrape, die ueber den Namen zuordnet).
+        if (familyName) {
+          db.prepare('UPDATE tracked_players SET family_name = ? WHERE profile_target = ? AND family_name IS NULL')
+            .run(familyName, profileTarget);
+        }
+        return res.json({ added: false, message: 'Bereits im Pool (profileTarget)' });
+      }
       db.prepare(`
         INSERT INTO tracked_players (profile_target, family_name, region, added_on, source, active)
         VALUES (?, ?, ?, ?, ?, 1)
