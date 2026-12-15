@@ -44,7 +44,7 @@ async function main() {
     // Clarity-Mitglieder in globalen Pool einspeisen (kein Fehler wenn schon drin)
     await Promise.all(members.filter(m => m.profileTarget).map(m =>
       axios.post(`${SERVER_URL}/api/global/player/add`,
-        { profileTarget: m.profileTarget, region: REGION, source: 'clarity' },
+        { profileTarget: m.profileTarget, familyName: m.familyName, region: REGION, source: 'clarity' },
         { headers: { 'x-admin-token': ADMIN_TOKEN }, timeout: 5000 }
       ).catch(() => {})
     ));
