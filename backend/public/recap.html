@@ -150,6 +150,9 @@
   .cmp td { padding: 16px 20px 16px 0; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
   .cmp .r { text-align: right; } .cmp tr.hl td { color: var(--violet); font-weight: 600; }
 
+  /* all-Guru slide: dark like the rest, violet number */
+  .allguru .big { font-size: 260px; text-shadow: 0 0 120px rgba(167,139,250,.45); }
+  .allguru .lede { margin-top: 20px; }
   /* statement */
   .statement { background: var(--violet); color: #0e0e12; }
   .statement .eyebrow { color: var(--violet-deep); }
@@ -361,9 +364,9 @@ slides.push({ glow: [25, 20, 1.1], html: `
     .map((r, i) => `<tr class="a${r[3] ? ' hl' : ''}" style="--i:${3 + i}"><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td></tr>`).join('')}</table>
   <div class="fill1"></div>${A(9, 'Cooking took 150 times the XP of barter for a tenth of the levels', 'p', 'note')}` });
 
-slides.push({ cls: 'statement center iris', confetti: true, glow: [0, 0, 0], html: `
+slides.push({ cls: 'allguru center', confetti: true, glow: [0, 0, 1.5], html: `
   ${A(0, 'The all-Guru club', 'p', 'eyebrow')}
-  ${A(1, count(9), 'p', 'big')}
+  ${A(1, count(9), 'p', 'big violet')}
   ${A(2, 'members are Guru in every single lifeskill', 'h2')}
   ${A(3, 'At the start of the year there were 4', 'p', 'lede')}` });
 
@@ -447,7 +450,7 @@ let litT = null;
 function confetti(el) {
   const c = el.querySelector('canvas.confetti'); if (!c || reduce) return;
   const ctx = c.getContext('2d'); c.width = 1600; c.height = 900;
-  const cols = ['#0e0e12', '#d9b45a', '#ecebf2', '#2b2147', '#4cc38a'];
+  const cols = ['#a78bfa', '#d9b45a', '#ecebf2', '#7c5cf0', '#4cc38a'];
   const ps = Array.from({ length: 160 }, () => ({ x: 800, y: 470, vx: (Math.random() - .5) * 26, vy: -Math.random() * 22 - 6,
     s: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[Math.random() * cols.length | 0] }));
   let f = 0;
