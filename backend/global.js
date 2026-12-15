@@ -77,6 +77,14 @@ module.exports = function createGlobalRouter({ db, BDO_API, ADMIN_TOKEN }) {
     CREATE INDEX IF NOT EXISTS idx_gs_pt   ON global_snapshots(profile_target);
   `);
 
+  // Fehlversuche in Folge je Spieler. Erst ab MAX_FAILS wird deaktiviert: der
+  // Scrape schafft nicht alle Spieler pro Tag, ein einzelner Fehlversuch (Rate
+  // Limit, Timeout) darf niemanden dauerhaft aus der Weltliste werfen.
+  if (!db.prepare('PRAGMA table_info(tracked_players)').all().some(c => c.name === 'fail_count')) {
+    db.exec('ALTER TABLE tracked_players ADD COLUMN fail_count INTEGER DEFAULT 0');
+  }
+  const MAX_FAILS = 5;
+
   const router = Router();
 
   // ── Hilfsfunktionen ───────────────────────────────────────────────────────────
@@ -269,6 +277,8 @@ module.exports = function createGlobalRouter({ db, BDO_API, ADMIN_TOKEN }) {
     if (ptRow) {
       db.prepare('DELETE FROM tracked_players WHERE family_name = ? AND region = ? AND profile_target IS NULL').run(familyName, region);
       db.prepare('UPDATE tracked_players SET family_name = ? WHERE profile_target = ? AND family_name IS NULL').run(familyName, profileTarget);
+      // Die Namenssuche hat den Spieler gerade gefunden: es gibt ihn, also wieder abrufen.
+      db.prepare('UPDATE tracked_players SET active = 1, fail_count = 0 WHERE profile_target = ?').run(profileTarget);
       return res.json({ resolved: true, merged: true });
     }
 
@@ -339,7 +349,8 @@ module.exports = function createGlobalRouter({ db, BDO_API, ADMIN_TOKEN }) {
       SET last_scraped = @today,
           family_name  = @family_name,
           last_change  = CASE WHEN @changed = 1 THEN @date ELSE last_change END,
-          scrape_tier  = @tier
+          scrape_tier  = @tier,
+          fail_count   = 0
       WHERE profile_target = @profile_target
     `);
 
@@ -369,12 +380,16 @@ module.exports = function createGlobalRouter({ db, BDO_API, ADMIN_TOKEN }) {
         deactivateTsPlayer.run(tsKey);
       }
 
+      // Fehlversuch zaehlen und den Spieler fuer heute als versucht markieren,
+      // damit er hinten in die Warteschlange rueckt. Deaktiviert wird erst nach
+      // MAX_FAILS Fehlversuchen in Folge.
+      const countFail = db.prepare(
+        'UPDATE tracked_players SET fail_count = COALESCE(fail_count, 0) + 1, last_scraped = ? WHERE profile_target = ?'
+      );
+      const getFails = db.prepare('SELECT fail_count FROM tracked_players WHERE profile_target = ?');
       for (const pt of failed) {
-        const player = db.prepare('SELECT last_scraped FROM tracked_players WHERE profile_target = ?').get(pt);
-        if (player?.last_scraped) {
-          const days = (Date.now() - new Date(player.last_scraped).getTime()) / 86400000;
-          if (days >= 3) markInactive.run(pt);
-        }
+        countFail.run(today, pt);
+        if ((getFails.get(pt)?.fail_count || 0) >= MAX_FAILS) markInactive.run(pt);
       }
 
       // Spieler die dauerhaft nicht auflösbar sind (400 vom Search-Endpoint) → deaktivieren
