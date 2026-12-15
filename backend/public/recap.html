@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clarity · Recap 2026</title>
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e12; --surface: #141419; --raised: #1c1c23; --raised2: #24232d;
+    --hairline: rgba(236,235,242,.08); --hairline2: rgba(236,235,242,.14);
+    --text: #ecebf2; --soft: #a3a1b0; --muted: #807d8e;
+    --violet: #a78bfa; --violet-deep: #2b2147; --pos: #4cc38a;
+    --gold: #d9b45a; --silver: #b9bcc4; --bronze: #c08457;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  p { margin: 0; }
+  button { font: inherit; color: inherit; }
+
+  /* ambient glow that drifts per slide */
+  .glow { position: fixed; inset: -20%; pointer-events: none; transition: transform 1.2s var(--ease), opacity 1.2s var(--ease);
+    background: radial-gradient(40% 40% at 50% 50%, rgba(167,139,250,.16), transparent 70%); }
+
+  /* top chrome */
+  .chrome { position: fixed; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 12px;
+    padding: 0 20px; z-index: 5; }
+  .chrome img { width: 28px; height: 28px; border-radius: 50%; }
+  .chrome .t { font-family: 'Cinzel', serif; font-size: 15px; letter-spacing: .04em; }
+  .chrome .t span { color: var(--violet); }
+  .chrome a.back { margin-left: auto; color: var(--soft); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 6px; }
+  .chrome a.back:hover { background: var(--raised); color: var(--text); }
+  .progress { position: fixed; top: 0; left: 0; height: 2px; background: var(--violet); z-index: 6; transition: width .6s var(--ease); }
+
+  /* stage: fixed 1600x900 canvas scaled to fit */
+  .stage { position: fixed; inset: 56px 0 72px; }
+  .canvas { width: 1600px; height: 900px; position: absolute; left: 50%; top: 50%; transform-origin: center; }
+  .slide { position: absolute; inset: 0; padding: 72px 96px; display: flex; flex-direction: column;
+    opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), transform .7s var(--ease), visibility 0s .7s;
+    transform: translateX(60px); }
+  .slide.prev { transform: translateX(-60px); }
+  .slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity .6s var(--ease) .1s, transform .8s var(--ease) .1s, visibility 0s; }
+
+  /* staggered entrance */
+  .a { opacity: 0; transform: translateY(22px); transition: opacity .6s var(--ease), transform .7s var(--ease); }
+  .on .a { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 90ms + 200ms); }
+
+  /* bottom controls */
+  .controls { position: fixed; left: 0; right: 0; bottom: 0; height: 72px; display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 5; }
+  .controls button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--hairline2); background: var(--surface);
+    display: grid; place-items: center; cursor: pointer; transition: background .2s, border-color .2s; }
+  .controls button:hover { background: var(--raised); border-color: rgba(167,139,250,.5); }
+  .controls button:disabled { opacity: .35; cursor: default; }
+  .controls svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .controls .count { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--soft); min-width: 64px; text-align: center; }
+  .controls .sep { width: 1px; height: 20px; background: var(--hairline2); margin: 0 4px; }
+  .controls button.on { border-color: var(--violet); color: var(--violet); }
+  .hint { position: fixed; bottom: 22px; right: 24px; font-size: 12px; color: var(--muted); z-index: 5; }
+
+  /* type */
+  .eyebrow { font-size: 20px; font-weight: 500; color: var(--violet); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 16px; }
+  h1, h2 { font-family: 'Cinzel', serif; font-weight: 500; margin: 0; }
+  h1 { font-size: 132px; line-height: 1; letter-spacing: .02em; }
+  h2 { font-size: 54px; line-height: 1.1; }
+  .big { font-family: 'Cinzel', serif; font-weight: 700; font-size: 132px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .lede { font-size: 32px; line-height: 1.35; color: var(--soft); }
+  .note { font-size: 20px; color: var(--muted); }
+  .violet { color: var(--violet); } .pos { color: var(--pos); } .gold { color: var(--gold); }
+  .fill1 { flex: 1; }
+
+  /* cover */
+  .center { align-items: center; justify-content: center; text-align: center; }
+  .cover .logo { width: 200px; height: 200px; border-radius: 50%; margin-bottom: 40px;
+    box-shadow: 0 0 120px rgba(167,139,250,.35); animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  .cover .year { font-family: 'Cinzel', serif; font-size: 48px; color: var(--violet); letter-spacing: .4em; margin-top: 18px; padding-left: .4em; }
+  .cover .lede { margin-top: 36px; font-size: 26px; }
+  .cover .go { margin-top: 56px; font-size: 18px; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+  .kbd { font-family: 'IBM Plex Mono', monospace; font-size: 14px; border: 1px solid var(--hairline2); border-radius: 6px; padding: 3px 8px; color: var(--soft); }
+
+  /* stat grid */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 48px; flex: 1; }
+  .stat { background: var(--surface); border: 1px solid var(--hairline); border-radius: 18px; padding: 32px 40px; display: flex; flex-direction: column; justify-content: center; }
+  .stat .num { font-family: 'Cinzel', serif; font-weight: 700; font-size: 84px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stat .label { font-size: 22px; color: var(--soft); margin-top: 14px; }
+
+  /* split */
+  .split { display: flex; gap: 80px; align-items: center; flex: 1; }
+  .split .l { flex: 1.15; } .split .r { flex: 1; display: flex; flex-direction: column; gap: 26px; }
+  .fact { border-top: 1px solid var(--hairline2); padding-top: 20px; }
+  .fact .v { font-family: 'Cinzel', serif; font-weight: 700; font-size: 54px; line-height: 1.05; }
+  .fact .k { font-size: 22px; color: var(--soft); margin-top: 6px; }
+
+  /* podium */
+  .podium { display: flex; gap: 24px; align-items: flex-end; flex: 1; margin-top: 32px; }
+  .step { flex: 1; background: var(--surface); border: 1px solid var(--hairline); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 32px;
+    transform-origin: bottom; transform: scaleY(.0001); transition: transform .9s var(--ease); }
+  .on .step { transform: none; }
+  .on .step.p2 { transition-delay: .35s; } .on .step.p1 { transition-delay: .6s; } .on .step.p3 { transition-delay: .2s; }
+  .step.p1 { height: 470px; border-top: 4px solid var(--gold); background: linear-gradient(180deg, rgba(217,180,90,.10), var(--surface) 60%); }
+  .step.p2 { height: 370px; border-top: 4px solid var(--silver); }
+  .step.p3 { height: 300px; border-top: 4px solid var(--bronze); }
+  .step .place { font-size: 18px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .step .who { font-family: 'Cinzel', serif; font-weight: 700; font-size: 38px; margin-top: 10px; }
+  .step .gain { font-family: 'Cinzel', serif; font-weight: 700; font-size: 64px; color: var(--pos); margin-top: 12px; line-height: 1; }
+  .step .path { font-size: 20px; color: var(--soft); margin-top: 14px; }
+
+  /* bars */
+  .bars { display: flex; flex-direction: column; gap: 16px; flex: 1; justify-content: center; margin-top: 24px; }
+  .bar { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
+  .bar .name { font-size: 26px; color: var(--soft); text-align: right; }
+  .bar .track { display: flex; align-items: center; gap: 16px; }
+  .grow { height: 52px; border-radius: 8px; background: #3d3950; width: 0; transition: width 1.1s var(--ease); }
+  .grow.hot { background: linear-gradient(90deg, #7c5cf0, var(--violet)); box-shadow: 0 0 40px rgba(167,139,250,.25); }
+  .bar .val { font-size: 28px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* skill top 5 */
+  .kh, .kr { display: grid; grid-template-columns: 48px 360px 1fr 150px 320px; column-gap: 24px; align-items: center; }
+  .kh { margin-top: 36px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline2); font-size: 18px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .kh p:nth-child(1) { grid-column: 2; } .kh p:nth-child(2) { grid-column: 4; text-align: right; } .kh p:nth-child(3) { grid-column: 5; text-align: right; }
+  .krows { display: flex; flex-direction: column; flex: 1; justify-content: space-evenly; }
+  .kr .rk { font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); }
+  .kr .nm { font-family: 'Cinzel', serif; font-weight: 700; font-size: 34px; white-space: nowrap; }
+  .kr .grow { height: 44px; }
+  .kr .xv { font-size: 30px; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kr:first-child .xv { color: var(--violet); }
+  .kr:first-child .rk { color: var(--gold); }
+  .kr .lv { font-size: 24px; color: var(--soft); text-align: right; white-space: nowrap; }
+  .kr .lv b { color: var(--pos); font-weight: 600; } .kr .lv i { color: var(--muted); font-style: normal; }
+  .skillnav { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .skillnav span { font-size: 15px; padding: 4px 10px; border-radius: 999px; background: var(--surface); color: var(--muted); border: 1px solid var(--hairline); }
+  .skillnav span.cur { color: var(--text); border-color: rgba(167,139,250,.6); background: rgba(167,139,250,.12); }
+
+  /* cards */
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; margin-top: 40px; }
+  .card { background: var(--surface); border: 1px solid var(--hairline); border-radius: 22px; padding: 44px; display: flex; flex-direction: column; }
+  .card .who { font-family: 'Cinzel', serif; font-weight: 700; font-size: 48px; }
+  .card .skill { font-size: 22px; color: var(--violet); margin-top: 6px; font-weight: 500; }
+  .card .ft { font-size: 32px; margin-top: 32px; color: var(--soft); } .card .ft b { color: var(--text); font-weight: 600; }
+  .card .delta { font-family: 'Cinzel', serif; font-weight: 700; font-size: 110px; color: var(--pos); line-height: 1; margin-top: 18px; }
+  .card .cap { font-size: 20px; color: var(--muted); margin-top: 12px; }
+
+  /* compare table */
+  .cmp { width: 100%; border-collapse: collapse; margin-top: 40px; font-size: 28px; }
+  .cmp th { text-align: left; font-size: 18px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 0 20px 12px 0; border-bottom: 1px solid var(--hairline2); }
+  .cmp td { padding: 16px 20px 16px 0; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
+  .cmp .r { text-align: right; } .cmp tr.hl td { color: var(--violet); font-weight: 600; }
+
+  /* statement */
+  .statement { background: var(--violet); color: #0e0e12; }
+  .statement .eyebrow { color: var(--violet-deep); }
+  .statement .big { font-size: 260px; }
+  .statement .lede { color: #2b2147; margin-top: 20px; }
+  .outro h2 { font-size: 84px; } .outro .logo { width: 150px; height: 150px; } .outro .note { margin-top: 48px; }
+  body { transition: background-color .6s var(--ease); }
+  body.lit { background: var(--violet); }
+  body.lit .glow { opacity: 0 !important; }
+  body.lit .chrome .t, body.lit .chrome a.back, body.lit .hint, body.lit .controls .count { color: #2b2147; }
+  body.lit .chrome .t span { color: #0e0e12; }
+  body.lit .controls button { background: rgba(14,14,18,.08); border-color: rgba(14,14,18,.25); color: #0e0e12; }
+  body.lit .progress { background: #0e0e12; }
+  body.lit .kbd { color: #2b2147; border-color: rgba(14,14,18,.25); }
+  canvas.confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* standings */
+  .board { display: flex; flex-direction: column; gap: 10px; margin-top: 40px; }
+  .row { display: grid; grid-template-columns: 56px 18px 1fr auto; gap: 24px; align-items: center; background: var(--surface); border: 1px solid var(--hairline); border-radius: 14px; padding: 20px 32px; }
+  .row .rk { font-family: 'IBM Plex Mono', monospace; font-size: 24px; color: var(--muted); }
+  .row .dot { width: 16px; height: 16px; border-radius: 50%; }
+  .row .nm { font-family: 'Cinzel', serif; font-weight: 700; font-size: 38px; }
+  .row .vv { font-size: 38px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .a, .step, .grow, .glow, .progress { transition: none !important; }
+    .cover .logo { animation: none; }
+  }
+  @media (max-width: 700px) { .hint { display: none; } .chrome .t { display: none; } }
+</style>
+</head>
+<body>
+<div class="glow" id="glow"></div>
+<div class="progress" id="progress"></div>
+<header class="chrome">
+  <img src="/logo.png" alt="">
+  <p class="t">Clarity <span>Recap 2026</span></p>
+  <a class="back" href="/">Back to the leaderboard</a>
+</header>
+<main class="stage" id="stage"><div class="canvas" id="canvas"></div></main>
+<nav class="controls" aria-label="Slides">
+  <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <p class="count" id="count">1 / 1</p>
+  <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+  <span class="sep"></span>
+  <button id="play" aria-label="Autoplay"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
+  <button id="fs" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+<p class="hint"><span class="kbd">←</span> <span class="kbd">→</span> to navigate · <span class="kbd">F</span> fullscreen</p>
+
+<script>
+const TOP5 = {"gathering":[{"n":"Quanzhii","from":"Guru 47","to":"Guru 61","xp":62508173400,"lv":14},{"n":"Moudada","from":"Guru 60","to":"Guru 63","xp":29902377300,"lv":3},{"n":"SpaceAnimal","from":"Guru 51","to":"Guru 56","xp":18933612500,"lv":5},{"n":"Mub","from":"Guru 41","to":"Guru 52","xp":18775759800,"lv":11},{"n":"Otelox","from":"Guru 44","to":"Guru 50","xp":10336078100,"lv":6}],"fishing":[{"n":"Paghur","from":"Guru 49","to":"Guru 51","xp":4873748000,"lv":2},{"n":"Moudada","from":"Guru 45","to":"Guru 47","xp":2807082500,"lv":2},{"n":"Aldgate","from":"Guru 38","to":"Guru 42","xp":2488722500,"lv":4},{"n":"Rejoiners","from":"Guru 38","to":"Guru 42","xp":2488722500,"lv":4},{"n":"Hatemost","from":"Guru 25","to":"Guru 36","xp":2015839600,"lv":11}],"hunting":[{"n":"Fritze","from":"Guru 63","to":"Guru 70","xp":131767847200,"lv":7},{"n":"SpaceCobra","from":"Guru 58","to":"Guru 62","xp":33335962900,"lv":4},{"n":"Quanzhii","from":"Guru 66","to":"Guru 67","xp":18273300300,"lv":1},{"n":"MRCHOPORDER","from":"Guru 45","to":"Guru 52","xp":14601500100,"lv":7},{"n":"Biblioyama","from":"Guru 52","to":"Guru 55","xp":11248074200,"lv":3}],"cooking":[{"n":"Fritze","from":"Guru 79","to":"Guru 83","xp":434070544500,"lv":4},{"n":"Quanzhii","from":"Guru 80","to":"Guru 82","xp":215424355600,"lv":2},{"n":"SpaceAnimal","from":"Guru 68","to":"Guru 72","xp":113161172200,"lv":4},{"n":"Biblioyama","from":"Guru 74","to":"Guru 76","xp":103472309200,"lv":2},{"n":"SpaceCobra","from":"Guru 62","to":"Guru 68","xp":93275537300,"lv":6}],"alchemy":[{"n":"Quanzhii","from":"Guru 60","to":"Guru 63","xp":29902377300,"lv":3},{"n":"Serendia","from":"Guru 61","to":"Guru 63","xp":21125372600,"lv":2},{"n":"SpaceAnimal","from":"Guru 56","to":"Guru 59","xp":18339687900,"lv":3},{"n":"Mub","from":"Guru 52","to":"Guru 56","xp":16011880700,"lv":4},{"n":"SpaceCobra","from":"Guru 52","to":"Guru 56","xp":16011880700,"lv":4}],"processing":[{"n":"ThePiterroles","from":"Guru 61","to":"Guru 70","xp":152893219800,"lv":9},{"n":"Quanzhii","from":"Guru 62","to":"Guru 70","xp":142975204500,"lv":8},{"n":"Moudada","from":"Guru 56","to":"Guru 66","xp":99155376400,"lv":10},{"n":"Kawai_Boys","from":"Guru 61","to":"Guru 66","xp":64271423000,"lv":5},{"n":"WhiteEaglePact","from":"Guru 61","to":"Guru 65","xp":48100360800,"lv":4}],"training":[{"n":"Quanzhii","from":"Guru 24","to":"Guru 38","xp":3759521600,"lv":14},{"n":"Hesj","from":"Guru 13","to":"Guru 36","xp":3509244300,"lv":23},{"n":"Biblioyama","from":"Guru 11","to":"Guru 35","xp":3204915800,"lv":24},{"n":"Moudada","from":"Guru 34","to":"Guru 40","xp":3044888200,"lv":6},{"n":"Otelox","from":"Guru 2","to":"Guru 33","xp":2942299200,"lv":31}],"farming":[{"n":"Bubblepuff","from":"Guru 45","to":"Guru 52","xp":14601500100,"lv":7},{"n":"Quanzhii","from":"Guru 41","to":"Guru 48","xp":8955373300,"lv":7},{"n":"Moudada","from":"Guru 51","to":"Guru 53","xp":6223288700,"lv":2},{"n":"Eldorado","from":"Guru 44","to":"Guru 48","xp":6023026800,"lv":4},{"n":"Gaxo","from":"Guru 21","to":"Guru 37","xp":3486108800,"lv":16}],"sailing":[{"n":"Bubblepuff","from":"Guru 17","to":"Guru 27","xp":877745200,"lv":10},{"n":"Schrott","from":"Artisan 4","to":"Guru 1","xp":726258900,"lv":37},{"n":"Berenjenators","from":"Master 6","to":"Guru 1","xp":650622500,"lv":25},{"n":"Otelox","from":"Master 16","to":"Guru 1","xp":474856000,"lv":15},{"n":"Cervesarius","from":"Master 8","to":"Master 25","xp":402524300,"lv":17}],"barter":[{"n":"Bubblepuff","from":"Guru 75","to":"Guru 83","xp":1111694900,"lv":8},{"n":"Gaxo","from":"Guru 14","to":"Guru 74","xp":704068634,"lv":60},{"n":"SayOley","from":"Guru 73","to":"Guru 79","xp":567983500,"lv":6},{"n":"Hesj","from":"Guru 77","to":"Guru 81","xp":539645500,"lv":4},{"n":"Moudada","from":"Guru 79","to":"Guru 82","xp":484062300,"lv":3}],"trading":[{"n":"Schlitzohr","from":"Master 19","to":"Guru 1","xp":null,"lv":12},{"n":"Slubby","from":"Master 19","to":"Guru 1","xp":null,"lv":12},{"n":"Roksu","from":"Master 20","to":"Guru 1","xp":null,"lv":11},{"n":"XKeluX","from":"Master 19","to":"Master 28","xp":null,"lv":9},{"n":"Artur_HO","from":"Master 17","to":"Master 24","xp":null,"lv":7}]};
+const fmtN = n => n.toLocaleString('en-US');
+const bn = x => x >= 1e10 ? Math.round(x / 1e9) + ' bn' : (x / 1e9).toFixed(1) + ' bn';
+const A = (i, html, tag = 'div', cls = '') => `<${tag} class="a ${cls}" style="--i:${i}">${html}</${tag}>`;
+const count = (n, opts = {}) => `<span data-count="${n}" data-dec="${opts.dec || 0}" data-pre="${opts.pre || ''}" data-suf="${opts.suf || ''}">${opts.pre || ''}0${opts.suf || ''}</span>`;
+const SKILLS = [
+  ['cooking', 'Cooking', 'Fritze cooked up 434 billion XP'],
+  ['processing', 'Processing', 'ThePiterroles just edges out Quanzhii'],
+  ['hunting', 'Hunting', 'Fritze hunted four times the runner-up'],
+  ['gathering', 'Gathering', 'Quanzhii gathered 14 Guru levels'],
+  ['alchemy', 'Alchemy', 'Quanzhii brewed the most'],
+  ['farming', 'Farming', 'Bubblepuff brought in the biggest harvest'],
+  ['training', 'Training', 'Quanzhii leads on XP, Otelox on levels'],
+  ['fishing', 'Fishing', 'Paghur reeled in the most XP'],
+  ['barter', 'Barter', 'Bubblepuff bartered up to Guru 83'],
+  ['sailing', 'Sailing', 'Three sailors made it to Guru'],
+  ['trading', 'Trading', 'Three traders made it to Guru'],
+];
+const bars = (rows, startI = 2) => `<div class="bars">${rows.map((r, i) => A(startI + i,
+  `<p class="name">${r[0]}</p><div class="track"><div class="grow${i === 0 ? ' hot' : ''}" data-w="${r[1]}"></div><p class="val">${r[2]}</p></div>`, 'div', 'bar')).join('')}</div>`;
+
+const slides = [];
+slides.push({ cls: 'cover center', glow: [0, 0, 1.1], html: `
+  <img class="logo a" style="--i:0" src="/logo.png" alt="Clarity guild logo">
+  ${A(1, 'Clarity', 'h1')}
+  ${A(2, 'Recap 2026', 'p', 'year')}
+  ${A(3, '289 days of lifeskill grind, counted by the guild bot', 'p', 'lede')}
+  ${A(4, 'Press <span class="kbd">→</span> or swipe to start', 'p', 'go')}` });
+
+slides.push({ glow: [-25, -20, 1], html: `
+  ${A(0, 'The year in four numbers', 'p', 'eyebrow')}${A(1, 'What the guild did in 2026', 'h2')}
+  <div class="stats">
+    ${A(2, `<p class="num">${count(289)}</p><p class="label">days tracked, from 22 February to 14 December</p>`, 'div', 'stat')}
+    ${A(3, `<p class="num violet">${count(89)}</p><p class="label">members on the board today, 114 tracked over the year</p>`, 'div', 'stat')}
+    ${A(4, `<p class="num">${count(5160)}</p><p class="label">lifeskill levels gained by today’s members</p>`, 'div', 'stat')}
+    ${A(5, `<p class="num violet">${count(3.85, { dec: 2, suf: ' tn' })}</p><p class="label">lifeskill XP earned, trading not counted</p>`, 'div', 'stat')}
+  </div>` });
+
+slides.push({ glow: [25, 10, 1.2], html: `
+  ${A(0, 'Life Fame', 'p', 'eyebrow')}${A(1, 'Together we stacked a mountain of fame', 'h2')}
+  <div class="split"><div class="l">${A(2, count(310664), 'p', 'big')}${A(3, 'Life Fame across the whole guild today', 'p', 'lede')}</div>
+  <div class="r">
+    ${A(4, `<p class="v pos">${count(15480, { pre: '+' })}</p><p class="k">fame gained this year</p>`, 'div', 'fact')}
+    ${A(5, `<p class="v">${count(3491)}</p><p class="k">average per member</p>`, 'div', 'fact')}
+    ${A(6, `<p class="v violet">3 → ${count(10)}</p><p class="k">members in the 4,000+ club</p>`, 'div', 'fact')}
+  </div></div>` });
+
+slides.push({ glow: [0, 30, 1.3], html: `
+  ${A(0, 'Most improved', 'p', 'eyebrow')}${A(1, 'The fastest climbers in Life Fame', 'h2')}
+  <div class="podium">
+    <div class="step p2"><p class="place">2nd</p><p class="who">Artur_HO</p><p class="gain">+582</p><p class="path">2,851 → 3,433 since 11 March</p></div>
+    <div class="step p1"><p class="place">1st</p><p class="who">Slubby</p><p class="gain">+810</p><p class="path">2,833 → 3,643 since 21 April, and 270 levels along the way</p></div>
+    <div class="step p3"><p class="place">3rd</p><p class="who">WhiteEaglePact</p><p class="gain">+507</p><p class="path">3,133 → 3,640 since 21 March</p></div>
+  </div>` });
+
+slides.push({ glow: [-20, 20, 1], html: `
+  ${A(0, 'XP machines', 'p', 'eyebrow')}${A(1, 'Who poured the most XP into lifeskills', 'h2')}
+  ${bars([['Fritze', 100, '602 bn'], ['Quanzhii', 80, '483 bn'], ['SpaceCobra', 31, '188 bn'], ['SpaceAnimal', 28, '171 bn'], ['ThePiterroles', 27, '164 bn']])}
+  ${A(8, 'Fritze alone earned about one in every six XP points the guild made this year', 'p', 'note')}` });
+
+SKILLS.forEach(([k, name, head], si) => {
+  const v = TOP5[k], tr = k === 'trading';
+  const top = tr ? v[0].lv : v[0].xp;
+  const rows = v.map((x, i) => {
+    const val = tr ? x.lv : x.xp;
+    return A(3 + i, `<p class="rk">${i + 1}</p><p class="nm">${x.n}</p><div><div class="grow${i === 0 ? ' hot' : ''}" data-w="${Math.max(2, Math.round(val / top * 100))}"></div></div>
+      <p class="xv">${tr ? '+' + x.lv + ' lvl' : bn(x.xp)}</p><p class="lv">${x.from} <i>→</i> <b>${x.to}</b></p>`, 'div', 'kr');
+  }).join('');
+  slides.push({ glow: [si % 2 ? 25 : -25, (si * 7) % 30 - 10, 1.1], html: `
+    ${A(0, 'Top 5 · ' + name, 'p', 'eyebrow')}${A(1, head, 'h2')}
+    ${A(2, SKILLS.map(s => `<span class="${s[0] === k ? 'cur' : ''}">${s[1]}</span>`).join(''), 'div', 'skillnav')}
+    <div class="kh"><p>Player</p><p>${tr ? 'Levels' : 'XP gained'}</p><p>Level in 2026</p></div>
+    <div class="krows">${rows}</div>
+    ${tr ? A(9, 'Ranked by levels gained, the XP table has no real values for trading', 'p', 'note') : ''}` });
+});
+
+slides.push({ glow: [20, -15, 1.2], html: `
+  ${A(0, 'Glow-up of the year', 'p', 'eyebrow')}${A(1, 'Two skills that went from zero to hero', 'h2')}
+  <div class="cards">
+    ${A(2, `<p class="who">Gaxo</p><p class="skill">Barter</p><p class="ft">Guru 14 → <b>Guru 74</b></p><p class="delta">${count(60, { pre: '+' })}</p><p class="cap">levels in one year, the biggest single-skill jump in the guild</p>`, 'div', 'card')}
+    ${A(3, `<p class="who">Schrott</p><p class="skill">Sailing</p><p class="ft">Artisan 4 → <b>Guru 1</b></p><p class="delta">${count(37, { pre: '+' })}</p><p class="cap">levels, straight past Master into Guru</p>`, 'div', 'card')}
+  </div>` });
+
+slides.push({ glow: [-15, 0, 1], html: `
+  ${A(0, 'New Gurus', 'p', 'eyebrow')}${A(1, `${count(61)} skills hit Guru this year`, 'h2')}
+  ${bars([['Barter', 100, '17'], ['Training', 88, '15'], ['Farming', 76, '13'], ['Sailing', 35, '6'], ['Trading', 35, '6'], ['Hunting', 18, '3'], ['Gathering', 6, '1']])}` });
+
+slides.push({ glow: [25, 20, 1.1], html: `
+  ${A(0, 'Levels are not XP', 'p', 'eyebrow')}${A(1, 'Barter won on levels, cooking won on XP', 'h2')}
+  <table class="cmp"><tr class="a" style="--i:2"><th>Lifeskill</th><th class="r">Levels gained</th><th class="r">XP gained</th></tr>
+  ${[['Barter', '1,380', '11 bn', 1], ['Farming', '885', '127 bn'], ['Training', '769', '62 bn'], ['Processing', '243', '1,009 bn'], ['Cooking', '145', '1,721 bn', 1]]
+    .map((r, i) => `<tr class="a${r[3] ? ' hl' : ''}" style="--i:${3 + i}"><td>${r[0]}</td><td class="r">${r[1]}</td><td class="r">${r[2]}</td></tr>`).join('')}</table>
+  <div class="fill1"></div>${A(9, 'Cooking took 150 times the XP of barter for a tenth of the levels', 'p', 'note')}` });
+
+slides.push({ cls: 'statement center', confetti: true, glow: [0, 0, 0], html: `
+  ${A(0, 'The all-Guru club', 'p', 'eyebrow')}
+  ${A(1, count(9), 'p', 'big')}
+  ${A(2, 'members are Guru in every single lifeskill', 'h2')}
+  ${A(3, 'At the start of the year there were 4', 'p', 'lede')}` });
+
+slides.push({ glow: [-25, -10, 1.2], html: `
+  ${A(0, 'Clarity vs World', 'p', 'eyebrow')}${A(1, 'How we stack up outside the guild', 'h2')}
+  <div class="split"><div class="l">${A(2, `#${count(4)}`, 'p', 'big violet')}${A(3, 'Moudada in Life Fame, out of 509 players in the world pool', 'p', 'lede')}</div>
+  <div class="r">
+    ${A(4, '<p class="v violet">3 of 10</p><p class="k">spots in the world top 10 are Clarity</p>', 'div', 'fact')}
+    ${A(5, '<p class="v">14 of 50</p><p class="k">in the world top 50</p>', 'div', 'fact')}
+    ${A(6, `<p class="v">${count(797)}</p><p class="k">players from 8 regions tracked since 29 June</p>`, 'div', 'fact')}
+  </div></div>` });
+
+slides.push({ glow: [20, 25, 1], html: `
+  ${A(0, 'Final standings', 'p', 'eyebrow')}${A(1, 'The Life Fame board on 14 December', 'h2')}
+  <div class="board">${[['Moudada', 4294, 'var(--gold)'], ['Fritze', 4264, 'var(--silver)'], ['Quanzhii', 4252, 'var(--bronze)'], ['SpaceCobra', 4117, '#3d3950'], ['Bubblepuff', 4078, '#3d3950']]
+    .map((r, i) => A(2 + (4 - i), `<p class="rk">${i + 1}</p><span class="dot" style="background:${r[2]}"></span><p class="nm">${r[0]}</p><p class="vv">${count(r[1])}</p>`, 'div', 'row')).join('')}</div>` });
+
+slides.push({ cls: 'cover center outro', glow: [0, 0, 1.4], html: `
+  <img class="logo a" style="--i:0" src="/logo.png" alt="">
+  ${A(1, 'See you in 2027', 'h2')}
+  ${A(2, 'Now go touch grass, then come back and level something', 'p', 'lede')}
+  ${A(3, 'Data: daily snapshots on clarity-guild.live, 22 Feb to 14 Dec 2026. Days with a private profile left out', 'p', 'note')}` });
+
+/* ---------- engine ---------- */
+const canvas = document.getElementById('canvas');
+canvas.innerHTML = slides.map((s, i) => `<section class="slide ${s.cls || ''}" data-i="${i}">${s.html}${s.confetti ? '<canvas class="confetti"></canvas>' : ''}</section>`).join('');
+const els = [...canvas.children];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur = -1, timer = null;
+
+function fit() {
+  const st = document.getElementById('stage').getBoundingClientRect();
+  canvas.style.transform = `translate(-50%, -50%) scale(${Math.min(st.width / 1600, st.height / 900)})`;
+}
+addEventListener('resize', fit); fit();
+
+function runCounts(el) {
+  el.querySelectorAll('[data-count]').forEach(n => {
+    const to = +n.dataset.count, dec = +n.dataset.dec, pre = n.dataset.pre, suf = n.dataset.suf;
+    const out = v => pre + (dec ? v.toFixed(dec) : fmtN(Math.round(v))) + suf;
+    if (reduce) { n.textContent = out(to); return; }
+    const t0 = performance.now() + 250, dur = 1300;
+    const tick = t => { const p = Math.min(1, Math.max(0, (t - t0) / dur)); n.textContent = out(to * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+}
+function runBars(el, on) {
+  el.querySelectorAll('.grow').forEach((b, i) => {
+    b.style.transitionDelay = on ? (350 + i * 90) + 'ms' : '0ms';
+    b.style.width = on ? b.dataset.w + '%' : '0';
+  });
+}
+function confetti(el) {
+  const c = el.querySelector('canvas.confetti'); if (!c || reduce) return;
+  const ctx = c.getContext('2d'); c.width = 1600; c.height = 900;
+  const cols = ['#0e0e12', '#d9b45a', '#ecebf2', '#2b2147', '#4cc38a'];
+  const ps = Array.from({ length: 160 }, () => ({ x: 800, y: 470, vx: (Math.random() - .5) * 26, vy: -Math.random() * 22 - 6,
+    s: 6 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[Math.random() * cols.length | 0] }));
+  let f = 0;
+  (function draw() {
+    ctx.clearRect(0, 0, 1600, 900);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .55; p.vx *= .985; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, 1 - f / 140); ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); });
+    if (++f < 140 && el.classList.contains('on')) requestAnimationFrame(draw); else ctx.clearRect(0, 0, 1600, 900);
+  })();
+}
+
+function go(n, push = true) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (n === cur) return;
+  const back = n < cur;
+  els.forEach((el, i) => {
+    el.classList.toggle('prev', back ? i > n : i < n);
+    if (i === cur) { el.classList.remove('on'); runBars(el, false); }
+  });
+  cur = n;
+  const el = els[n];
+  el.classList.add('on'); runBars(el, true); runCounts(el);
+  if (slides[n].confetti) setTimeout(() => confetti(el), 500);
+  document.body.classList.toggle('lit', /statement/.test(slides[n].cls || ''));
+  const g = slides[n].glow;
+  document.getElementById('glow').style.transform = `translate(${g[0]}%, ${g[1]}%) scale(${g[2] || 1})`;
+  document.getElementById('glow').style.opacity = g[2] ? 1 : 0;
+  document.getElementById('progress').style.width = ((n + 1) / slides.length * 100) + '%';
+  document.getElementById('count').textContent = `${n + 1} / ${slides.length}`;
+  document.getElementById('prev').disabled = n === 0;
+  document.getElementById('next').disabled = n === slides.length - 1;
+  if (push) history.replaceState(null, '', '#' + (n + 1));
+}
+const next = () => go(cur + 1), prev = () => go(cur - 1);
+document.getElementById('next').onclick = () => { stop(); next(); };
+document.getElementById('prev').onclick = () => { stop(); prev(); };
+const playBtn = document.getElementById('play');
+function stop() { clearInterval(timer); timer = null; playBtn.classList.remove('on'); }
+playBtn.onclick = () => { if (timer) return stop(); playBtn.classList.add('on'); timer = setInterval(() => cur < slides.length - 1 ? next() : stop(), 6000); };
+const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+document.getElementById('fs').onclick = toggleFs;
+addEventListener('fullscreenchange', () => setTimeout(fit, 50));
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); stop(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); stop(); prev(); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
+});
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) { stop(); dx < 0 ? next() : prev(); } tx = null; });
+document.getElementById('stage').addEventListener('click', e => { if (e.target.closest('a,button')) return; stop(); e.clientX > innerWidth / 3 ? next() : prev(); });
+addEventListener('hashchange', () => go((parseInt(location.hash.slice(1)) || 1) - 1, false));
+go((parseInt(location.hash.slice(1)) || 1) - 1, false);
+</script>
+</body>
+</html>
