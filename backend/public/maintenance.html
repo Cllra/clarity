@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>clarity-guild.live — maintenance</title>
+<script>
+  // Winter theme ("go build a snowman") until the end of February 2027.
+  // From 1 March 2027 the page shows the grass version again on its own.
+  if (new Date() < new Date(2027, 2, 1)) document.documentElement.classList.add('winter');
+</script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -166,8 +171,45 @@
   .blade:nth-child(7n)  { animation-delay: -2.1s; }
   .blade:nth-child(11n) { animation-delay: -1.0s; }
 
+  /* ── winter theme, active while <html> has class "winter" ── */
+  .t-snow, .snowscene, .flakes { display: none; }
+  .winter {
+    --bg:      #0a1322;
+    --surface: #111d33;
+    --border:  #22324f;
+    --fg:      #eaf3ff;
+    --fg2:     #8fa3c2;
+    --green:   #9bd4ff;            /* accent: ice blue */
+    --green2:  #2f5f8f;
+  }
+  .winter body { background: radial-gradient(120% 80% at 50% 0%, #13233f 0%, var(--bg) 60%); }
+  .winter .t-grass, .winter .grass { display: none; }
+  .winter .t-snow { display: inline; }
+  .winter .badge { background: rgba(155, 212, 255, 0.07); }
+  .winter .card { box-shadow: 0 -1px 0 rgba(234, 243, 255, .25) inset, 0 20px 60px rgba(0, 0, 0, .35); }
+  /* snow cap on the card */
+  .winter .card::before {
+    content: ''; position: absolute; left: 18px; right: 18px; top: -9px; height: 18px;
+    background: #f4f9ff; border-radius: 12px 14px 9px 11px / 10px 12px 8px 9px;
+    box-shadow: 26px 6px 0 -4px #f4f9ff, -14px 5px 0 -5px #f4f9ff;
+  }
+
+  .winter .snowscene { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 190px; pointer-events: none; z-index: 0; }
+  .snowscene .ground { position: absolute; left: -5%; right: -5%; bottom: -60px; height: 120px; background: #e9f2fc; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  .snowscene .ground.back { bottom: -40px; left: 30%; right: -20%; height: 120px; background: #c9d9ee; }
+  .snowscene svg { position: absolute; right: max(6vw, 24px); bottom: 34px; width: 120px; height: auto; transform-origin: 50% 100%; animation: wobble 5s ease-in-out infinite; }
+  @keyframes wobble { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+
+  .winter .flakes { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .flake { position: absolute; top: -12px; border-radius: 50%; background: #fff; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translate(var(--dx), 105vh); } }
+
+  @media (max-width: 600px) { .snowscene svg { width: 84px; } }
+
   @media (prefers-reduced-motion: reduce) {
     .blade { animation: none; }
+    .snowscene svg { animation: none; }
+    .flake { animation: none; top: var(--y); }
   }
 </style>
 </head>
@@ -177,7 +219,7 @@
   <svg width="16" height="12" viewBox="0 0 71 55" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
     <path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a41 41 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A39.6 39.6 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19.1-.9 32.9.3 46.6a59 59 0 0 0 18 9.1 44.5 44.5 0 0 0 3.8-6.2 38.4 38.4 0 0 1-6-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6 2.9 44.4 44.4 0 0 0 3.8 6.2 58.8 58.8 0 0 0 18-9.1C72 30.6 68.2 17 60.1 4.9ZM23.7 38.3c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.4 7.2s-2.9 7.2-6.4 7.2Zm23.5 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.4 7.2s-2.9 7.2-6.4 7.2Z"/>
   </svg>
-  I touched grass
+  <span class="t-grass">I touched grass</span><span class="t-snow">I built a snowman</span>
 </a>
 
 <div class="card">
@@ -185,14 +227,38 @@
 
   <div class="error-msg" id="errorMsg"></div>
 
-  <h1>go touch <span>grass</span> pls</h1>
-  <p class="es">ve a tocar hierba, pls</p>
+  <h1><span class="t-grass" style="color:inherit">go touch <span>grass</span> pls</span><span class="t-snow" style="color:inherit">go build a <span>snowman</span> pls</span></h1>
+  <p class="es"><span class="t-grass">ve a tocar hierba, pls</span><span class="t-snow">ve a hacer un muñeco de nieve, pls</span></p>
   <div class="divider"></div>
   <p class="note">clarity-guild.live is briefly offline.<br>check back in a little while.</p>
 
 </div>
 
 <div class="grass" id="grass"></div>
+
+<div class="flakes" id="flakes"></div>
+<div class="snowscene" aria-hidden="true">
+  <div class="ground back"></div>
+  <div class="ground"></div>
+  <svg viewBox="0 0 120 170" xmlns="http://www.w3.org/2000/svg">
+    <line x1="34" y1="92" x2="6" y2="70" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="14" y1="76" x2="8" y2="86" stroke="#6b4a2b" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="86" y1="92" x2="114" y2="66" stroke="#6b4a2b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="106" y1="73" x2="116" y2="78" stroke="#6b4a2b" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="60" cy="126" r="40" fill="#f4f9ff"/>
+    <circle cx="60" cy="74" r="28" fill="#f8fbff"/>
+    <circle cx="60" cy="36" r="20" fill="#ffffff"/>
+    <path d="M40 126a40 40 0 0 0 54 28a44 44 0 0 1-54-28z" fill="#d3e1f2"/>
+    <rect x="42" y="50" width="36" height="9" rx="4.5" fill="#a78bfa"/>
+    <path d="M68 55l10 24l-9 2l-7-25z" fill="#8b6ff0"/>
+    <rect x="44" y="12" width="32" height="7" rx="2" fill="#1b2438"/>
+    <rect x="49" y="-6" width="22" height="20" rx="2" fill="#1b2438"/>
+    <rect x="49" y="8" width="22" height="4" fill="#a78bfa"/>
+    <circle cx="53" cy="32" r="2.4" fill="#1b2438"/><circle cx="67" cy="32" r="2.4" fill="#1b2438"/>
+    <path d="M60 37l17 4l-17 3z" fill="#f08a3c"/>
+    <circle cx="60" cy="68" r="2.4" fill="#1b2438"/><circle cx="60" cy="80" r="2.4" fill="#1b2438"/><circle cx="60" cy="112" r="2.6" fill="#1b2438"/>
+  </svg>
+</div>
 
 <script>
   // Grass blades
@@ -202,6 +268,21 @@
     const b = document.createElement('div');
     b.className = 'blade';
     g.appendChild(b);
+  }
+
+  // Snowflakes (winter theme only)
+  if (document.documentElement.classList.contains('winter')) {
+    const f = document.getElementById('flakes');
+    const count = Math.min(90, Math.floor(window.innerWidth / 14));
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      const size = 2 + Math.random() * 4;
+      s.className = 'flake';
+      s.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${(.35 + Math.random() * .6).toFixed(2)};` +
+        `--dx:${(Math.random() * 80 - 40).toFixed(0)}px;--y:${(Math.random() * 100).toFixed(0)}vh;` +
+        `animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:${(-Math.random() * 16).toFixed(1)}s`;
+      f.appendChild(s);
+    }
   }
 
   // Error messages
