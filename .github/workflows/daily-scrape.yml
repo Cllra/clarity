@@ -29,6 +29,24 @@ jobs:
       - name: Docker-Netzwerk erstellen
         run: docker network create clarity-net
 
+      - name: Pull images (retry, fallback registry)
+        run: |
+          # Docker Hub sometimes answers 502/429 — a single failed pull used to kill the whole run.
+          pull() {
+            for i in 1 2 3 4 5; do
+              docker pull -q "$1" && return 0
+              echo "pull $1 failed (attempt $i/5), waiting $((i * 20))s"
+              sleep $((i * 20))
+            done
+            return 1
+          }
+          pull redis:7-alpine || {
+            echo "Docker Hub unavailable for redis — using Amazon ECR Public"
+            pull public.ecr.aws/docker/library/redis:7-alpine
+            docker tag public.ecr.aws/docker/library/redis:7-alpine redis:7-alpine
+          }
+          pull man90/bdo-rest-api:latest
+
       - name: Redis starten
         run: docker run -d --name clarity-redis --network clarity-net redis:7-alpine
 
@@ -76,6 +94,24 @@ jobs:
 
       - name: Docker-Netzwerk erstellen
         run: docker network create clarity-net
+
+      - name: Pull images (retry, fallback registry)
+        run: |
+          # Docker Hub sometimes answers 502/429 — a single failed pull used to kill the whole run.
+          pull() {
+            for i in 1 2 3 4 5; do
+              docker pull -q "$1" && return 0
+              echo "pull $1 failed (attempt $i/5), waiting $((i * 20))s"
+              sleep $((i * 20))
+            done
+            return 1
+          }
+          pull redis:7-alpine || {
+            echo "Docker Hub unavailable for redis — using Amazon ECR Public"
+            pull public.ecr.aws/docker/library/redis:7-alpine
+            docker tag public.ecr.aws/docker/library/redis:7-alpine redis:7-alpine
+          }
+          pull man90/bdo-rest-api:latest
 
       - name: Redis starten
         run: docker run -d --name clarity-redis --network clarity-net redis:7-alpine
