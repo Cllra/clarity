@@ -8,6 +8,7 @@ const crypto        = require('crypto');
 const path          = require('path');
 const createGlobalRouter = require('./global');
 const createXpRouter     = require('./xp');
+const createMonthlyRouter = require('./monthly');
 
 const app = express();
 app.use(cors());
@@ -553,6 +554,12 @@ app.get('/api/leaderboard/:skill', (req, res) => {
 app.get('/api/lastupdate', (req, res) => {
   const row = db.prepare('SELECT MAX(date) as last FROM snapshots').get();
   res.json({ last: row?.last || null });
+});
+
+// Monatliches Recap: /recap/2026-12, /recap/latest
+app.use('/api/recap/monthly', createMonthlyRouter(db));
+app.get(['/recap', '/recap/:month'], (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'monthly.html'));
 });
 
 app.get('/world', (req, res) => {
